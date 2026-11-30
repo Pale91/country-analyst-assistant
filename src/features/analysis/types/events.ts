@@ -69,6 +69,7 @@ export const ANALYSIS_STEPS = [
 ] as const
 export type AnalysisStepId = (typeof ANALYSIS_STEPS)[number]["stepId"]
 
+// [TODO]: Check on this
 /** Codes this server emits. The wire format allows any string, so clients must handle unknown ones. */
 export const FAILURE_CODES = {
   invalidRequest: "invalid_request",
