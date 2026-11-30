@@ -10,6 +10,8 @@ export const LIMITS = {
   prioritiesMax: 10,
   messagesMax: 20,
   messageContentMax: 4_000,
+  // Model answers come back in the history and are longer than anything a user types.
+  answerContentMax: 20_000,
 } as const
 
 export const RunIdSchema = z.string().trim().min(1).max(LIMITS.runIdMax)
@@ -23,10 +25,12 @@ export const BriefingSchema = z
 export const ChatRoleSchema = z.enum(["user", "assistant"])
 export type ChatRole = z.infer<typeof ChatRoleSchema>
 
-export const ChatMessageSchema = z.object({
-  role: ChatRoleSchema,
-  content: z.string().trim().min(1).max(LIMITS.messageContentMax),
-})
+const messageContent = (max: number) => z.string().trim().min(1).max(max)
+
+export const ChatMessageSchema = z.discriminatedUnion("role", [
+  z.object({ role: z.literal("user"), content: messageContent(LIMITS.messageContentMax) }),
+  z.object({ role: z.literal("assistant"), content: messageContent(LIMITS.answerContentMax) }),
+])
 export type ChatMessage = z.infer<typeof ChatMessageSchema>
 
 export const AnalyzeRequestSchema = z.object({

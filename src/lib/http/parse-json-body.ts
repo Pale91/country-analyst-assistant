@@ -14,6 +14,8 @@ export async function parseJsonBody<T>(request: Request, schema: z.ZodType<T>): 
     path: issue.path.join("."),
     message: issue.message,
   }))
-  // `message` is kept because the client surfaces it; `issues` carries the per-field detail.
-  return { ok: false, response: Response.json({ message: "Invalid request.", issues }, { status: 400 }) }
+  // `message` is what the client shows, so it names the first problem; `issues` carries all of them.
+  const [first] = issues
+  const message = first ? `Invalid request: ${first.path ? `${first.path}: ` : ""}${first.message}` : "Invalid request."
+  return { ok: false, response: Response.json({ message, issues }, { status: 400 }) }
 }

@@ -5,10 +5,13 @@ import { LiveRegion } from "@/components/live-region"
 import { Card } from "@/components/ui/card"
 import { REFERENCE_NOTES, SAMPLE_BRIEFING } from "../data/sample"
 import { useAnalysisRun } from "../hooks/use-analysis-run"
+import { useGenerationRun } from "../hooks/use-generation-run"
 import type { AnalysisState, AnalysisStep } from "../state/analysis-reducer"
+import type { GenerationState } from "../state/generation-reducer"
 import { AnalysisProgress } from "./analysis-progress"
 import { BriefingForm } from "./briefing-form"
 import { ProposedPriorities } from "./proposed-priorities"
+import { RecommendationsPanel } from "./recommendations-panel"
 import { ReferenceNotes } from "./reference-notes"
 
 const CARD_CLASS = "rounded-2xl [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]"
@@ -20,6 +23,7 @@ const WRAP_UP_STEP: AnalysisStep = { stepId: "wrap-up", label: "Wrapping up", st
 export function AnalysisFlow() {
   const [briefing, setBriefing] = useState("")
   const { state, start, stop, retry, reset } = useAnalysisRun()
+  const generation = useGenerationRun()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [revealedRunId, setRevealedRunId] = useState<string | null>(null)
 
@@ -32,8 +36,10 @@ export function AnalysisFlow() {
     return () => clearTimeout(timer)
   }, [completed, state.runId])
 
+  const generating = generation.state.status !== "idle"
   // The wrap-up is still the running view, so focus stays put until the priorities appear.
-  const viewStatus = wrappingUp ? "running" : state.status
+  // Within the results view focus is handled by the panel, so status changes there don't move it.
+  const viewStatus = generating ? "results" : wrappingUp ? "running" : state.status
   const previousViewStatus = useRef(viewStatus)
 
   // The control the user pressed (Analyze, Stop, Retry) unmounts on each status change, so focus goes to the new heading.
@@ -44,10 +50,19 @@ export function AnalysisFlow() {
   }, [viewStatus])
 
   const showSidebar = state.status !== "idle"
+  const showPriorities = completed && !wrappingUp
+
+  // The briefing is the input to everything after it, so editing it discards the results too.
+  function editBriefing() {
+    generation.reset()
+    reset()
+  }
 
   return (
     <>
-      <LiveRegion message={wrappingUp ? `${WRAP_UP_STEP.label}…` : announce(state)} />
+      <LiveRegion
+        message={generating ? announceGeneration(generation.state) : wrappingUp ? `${WRAP_UP_STEP.label}…` : announce(state)}
+      />
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <Card className={`${CARD_CLASS} flex-1`}>
           <div className="px-(--card-spacing)">
@@ -60,8 +75,24 @@ export function AnalysisFlow() {
                 headingRef={headingRef}
               />
             )}
-            {completed && !wrappingUp && (
-              <ProposedPriorities priorities={state.priorities} onEditBriefing={reset} headingRef={headingRef} />
+            {showPriorities && !generating && (
+              <ProposedPriorities
+                priorities={state.priorities}
+                onEditBriefing={editBriefing}
+                onGenerate={() => generation.generate(state.briefing, state.priorities)}
+                headingRef={headingRef}
+              />
+            )}
+            {showPriorities && generating && (
+              <RecommendationsPanel
+                state={generation.state}
+                onStop={generation.stop}
+                onRetry={generation.retry}
+                onRegenerate={() => generation.generate(state.briefing, state.priorities)}
+                onFollowUp={generation.followUp}
+                onBack={generation.reset}
+                headingRef={headingRef}
+              />
             )}
             {state.status !== "idle" && (!completed || wrappingUp) && (
               <AnalysisProgress
@@ -87,7 +118,21 @@ export function AnalysisFlow() {
                 <p className="text-sm whitespace-pre-wrap text-muted-foreground">{state.briefing}</p>
               </section>
             </Card>
-            {completed && !wrappingUp && (
+            {showPriorities && generating && (
+              <Card className={CARD_CLASS}>
+                <section aria-labelledby="approved-priorities-heading" className="flex flex-col gap-2 px-(--card-spacing)">
+                  <h2 id="approved-priorities-heading" className="font-semibold">
+                    Priorities
+                  </h2>
+                  <ol className="list-decimal pl-5 text-sm text-muted-foreground">
+                    {generation.state.priorities.map((priority) => (
+                      <li key={priority.id}>{priority.text}</li>
+                    ))}
+                  </ol>
+                </section>
+              </Card>
+            )}
+            {showPriorities && (
               <Card className={CARD_CLASS}>
                 <div className="px-(--card-spacing)">
                   <ReferenceNotes notes={REFERENCE_NOTES} />
@@ -99,6 +144,20 @@ export function AnalysisFlow() {
       </div>
     </>
   )
+}
+
+function announceGeneration(state: GenerationState): string {
+  switch (state.status) {
+    case "running":
+      return "Generating recommendations"
+    case "completed":
+      return "Recommendations ready"
+    case "stopped":
+      return "Generation stopped"
+    // Interrupted and failed render an alert, which announces itself.
+    default:
+      return ""
+  }
 }
 
 function announce(state: AnalysisState): string {

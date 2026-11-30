@@ -12,11 +12,7 @@ type StreamRecommendationsInput = {
 
 /** Yields the model's text as it arrives. Throws if the provider fails. */
 export async function* streamRecommendations({ briefing, priorities, messages, signal }: StreamRecommendationsInput) {
-  // Narrow each message so its `role` is a literal, which Mastra's message types require.
-  const history = messages.map(({ role, content }) =>
-    role === "user" ? { role: "user" as const, content } : { role: "assistant" as const, content },
-  )
-  const output = await mastra.getAgent("recommendationsAgent").stream(history, {
+  const output = await mastra.getAgent("recommendationsAgent").stream(messages, {
     instructions: buildInstructions(briefing, priorities),
     abortSignal: signal,
   })

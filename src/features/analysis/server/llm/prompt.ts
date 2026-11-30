@@ -20,8 +20,8 @@ Reference notes:
 ${notes}
 
 How to answer:
-- Give concrete recommendations for each approved priority, grounded in the briefing and the reference notes.
-- Respect the constraints the briefing states, such as limited funding or delivery capacity.
-- Use Markdown: a "##" heading per priority, short paragraphs and bullet lists. Do not use HTML, images or tables.
-- For follow-up questions, answer the question directly and keep the same format rules.`
+- Keep it short. For each approved priority give at most 3 recommendations, one or two sentences each.
+- Ground them in the briefing and the reference notes, and respect its constraints such as limited funding or delivery capacity.
+- Use Markdown: a "##" heading per priority followed by a bullet list. No introduction or conclusion, no HTML, images or tables.
+- For follow-up questions, answer only what was asked, in a few sentences or bullets, with the same format rules.`
 }
