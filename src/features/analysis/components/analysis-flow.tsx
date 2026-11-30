@@ -10,7 +10,7 @@ import type { AnalysisState, AnalysisStep } from "../state/analysis-reducer"
 import type { GenerationState } from "../state/generation-reducer"
 import { AnalysisProgress } from "./analysis-progress"
 import { BriefingForm } from "./briefing-form"
-import { ProposedPriorities } from "./proposed-priorities"
+import { type EditablePriority, PriorityReview } from "./priority-review"
 import { RecommendationsPanel } from "./recommendations-panel"
 import { ReferenceNotes } from "./reference-notes"
 
@@ -24,6 +24,8 @@ export function AnalysisFlow() {
   const [briefing, setBriefing] = useState("")
   const { state, start, stop, retry, reset } = useAnalysisRun()
   const generation = useGenerationRun()
+  // The user's edits to the proposed priorities, reset whenever a new analysis completes.
+  const [review, setReview] = useState<{ runId: string | null; items: EditablePriority[] }>({ runId: null, items: [] })
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [revealedRunId, setRevealedRunId] = useState<string | null>(null)
 
@@ -52,6 +54,10 @@ export function AnalysisFlow() {
   const showSidebar = state.status !== "idle"
   const showPriorities = completed && !wrappingUp
 
+  const proposedItems = () => state.priorities.map((priority) => ({ ...priority, enabled: true }))
+  if (completed && review.runId !== state.runId) setReview({ runId: state.runId, items: proposedItems() })
+  const edited = JSON.stringify(review.items) !== JSON.stringify(proposedItems())
+
   // The briefing is the input to everything after it, so editing it discards the results too.
   function editBriefing() {
     generation.reset()
@@ -76,10 +82,13 @@ export function AnalysisFlow() {
               />
             )}
             {showPriorities && !generating && (
-              <ProposedPriorities
-                priorities={state.priorities}
+              <PriorityReview
+                items={review.items}
+                edited={edited}
+                onChange={(items) => setReview({ runId: state.runId, items })}
+                onRestore={() => setReview({ runId: state.runId, items: proposedItems() })}
+                onGenerate={(priorities) => generation.generate(state.briefing, priorities)}
                 onEditBriefing={editBriefing}
-                onGenerate={() => generation.generate(state.briefing, state.priorities)}
                 headingRef={headingRef}
               />
             )}
@@ -88,7 +97,7 @@ export function AnalysisFlow() {
                 state={generation.state}
                 onStop={generation.stop}
                 onRetry={generation.retry}
-                onRegenerate={() => generation.generate(state.briefing, state.priorities)}
+                onRegenerate={() => generation.generate(generation.state.briefing, generation.state.priorities)}
                 onFollowUp={generation.followUp}
                 onBack={generation.reset}
                 headingRef={headingRef}

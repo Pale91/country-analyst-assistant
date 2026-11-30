@@ -2,7 +2,7 @@ import { z } from "zod"
 
 const LABEL_MAX = 200
 const SUMMARY_MAX = 1_000
-const PRIORITY_TEXT_MAX = 280
+export const PRIORITY_TEXT_MAX = 280
 
 export const PrioritySchema = z.object({
   id: z.string().trim().min(1).max(64),
