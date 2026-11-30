@@ -54,15 +54,3 @@ export const GenerateRequestSchema = z.object({
     }),
 })
 export type GenerateRequest = z.infer<typeof GenerateRequestSchema>
-
-export type RequestValidation<T> =
-  | { ok: true; data: T }
-  | { ok: false; message: string }
-
-export function validateRequest<T>(schema: z.ZodType<T>, body: unknown): RequestValidation<T> {
-  const result = schema.safeParse(body)
-  if (result.success) return { ok: true, data: result.data }
-  const issue = result.error.issues[0]
-  const path = issue?.path.join(".")
-  return { ok: false, message: path ? `${path}: ${issue.message}` : (issue?.message ?? "Invalid request.") }
-}

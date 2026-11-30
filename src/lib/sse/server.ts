@@ -1,6 +1,6 @@
 type StreamEvent = { type: string; payload: unknown }
 
-type Send<TEvent extends StreamEvent> = <T extends TEvent["type"]>(
+export type Send<TEvent extends StreamEvent> = <T extends TEvent["type"]>(
   type: T,
   payload: Extract<TEvent, { type: T }>["payload"],
 ) => void
