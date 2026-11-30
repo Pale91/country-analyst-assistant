@@ -80,5 +80,3 @@ export const FAILURE_CODES = {
   internal: "internal_error",
 } as const
 export type FailureCode = (typeof FAILURE_CODES)[keyof typeof FAILURE_CODES]
-
-export const EVENT_STREAM_CONTENT_TYPE = "text/event-stream; charset=utf-8"
