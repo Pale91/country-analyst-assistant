@@ -15,6 +15,7 @@ type AnalysisProgressProps = Pick<AnalysisState, "status" | "steps" | "error"> &
 
 const HEADINGS: Partial<Record<AnalysisState["status"], string>> = {
   running: "Analyzing",
+  completed: "Analyzing",
   stopped: "Analysis stopped",
   interrupted: "Analysis interrupted",
   failed: "Analysis failed",
@@ -24,6 +25,7 @@ export function AnalysisProgress({ status, steps, error, onStop, onRetry, onEdit
   const done = steps.filter((step) => step.status === "done").length
   const percent = Math.round((done / steps.length) * 100)
   const running = status === "running"
+  const finished = status === "completed"
 
   return (
     <section aria-labelledby="analysis-heading" className="flex flex-col gap-5">
@@ -47,10 +49,10 @@ export function AnalysisProgress({ status, steps, error, onStop, onRetry, onEdit
         ))}
       </ol>
 
-      {!running && <RunAlert status={status} error={error} onRetry={onRetry} />}
+      {!running && !finished && <RunAlert status={status} error={error} onRetry={onRetry} />}
 
       <div className="flex flex-wrap justify-end gap-3">
-        {running ? (
+        {finished ? null : running ? (
           <Button variant="outline" className="h-11 rounded-full px-5" onClick={onStop}>
             <Square aria-hidden="true" className="size-3 fill-current" />
             Stop
