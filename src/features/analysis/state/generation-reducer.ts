@@ -1,5 +1,5 @@
 import type { RunResult } from "../services/stream-run"
-import { type ChatMessage, type EventPayload, LIMITS, type Priority, type RunEvent } from "../types"
+import { type ChatMessage, type EventPayload, LIMITS, type RunEvent } from "../types"
 
 export type ChatTurn = ChatMessage & {
   id: string
@@ -13,8 +13,6 @@ export type GenerationStatus =
 export type GenerationState = {
   runId: string | null
   status: GenerationStatus
-  briefing: string
-  priorities: Priority[]
   turns: ChatTurn[]
   /** The answer streaming in right now. */
   draft: string
@@ -22,22 +20,22 @@ export type GenerationState = {
 }
 
 export type GenerationAction =
-  | { type: "started"; runId: string; briefing: string; priorities: Priority[]; prompt: string }
+  | { type: "started"; runId: string; prompt: string }
   | { type: "followedUp"; runId: string; question: string }
   | { type: "retried"; runId: string }
   | { type: "event"; event: RunEvent }
   | { type: "finished"; runId: string; result: RunResult }
-  | { type: "reset" }
 
-export const initialGenerationState: GenerationState = {
+/** Turns settled by an earlier mount start out as a completed conversation. */
+export const createGenerationState = (turns: ChatTurn[]): GenerationState => ({
   runId: null,
-  status: "idle",
-  briefing: "",
-  priorities: [],
-  turns: [],
+  status: turns.length > 0 ? "completed" : "idle",
+  turns,
   draft: "",
   error: null,
-}
+})
+
+export const initialGenerationState = createGenerationState([])
 
 const running = (state: GenerationState, runId: string, turns: ChatTurn[]): GenerationState => ({
   ...state,
@@ -60,10 +58,8 @@ export function generationReducer(
 ): GenerationState {
   switch (action.type) {
     case "started": {
-      const { runId, briefing, priorities, prompt } = action
-      return running({ ...initialGenerationState, briefing, priorities }, runId, [
-        userTurn(runId, prompt),
-      ])
+      const { runId, prompt } = action
+      return running(initialGenerationState, runId, [userTurn(runId, prompt)])
     }
 
     case "followedUp":
@@ -83,19 +79,12 @@ export function generationReducer(
     case "finished": {
       if (action.runId !== state.runId || state.status !== "running") return state
       const { result } = action
-      const answer = (stopped?: boolean): ChatTurn[] =>
-        state.draft
-          ? [
-              ...state.turns,
-              { id: `${action.runId}-assistant`, role: "assistant", content: state.draft, stopped },
-            ]
-          : state.turns
-
+      const turns = settleTurns(state.turns, action.runId, state.draft, result)
       switch (result.status) {
         case "completed":
-          return { ...state, status: "completed", turns: answer(), draft: "" }
+          return { ...state, status: "completed", turns: turns ?? state.turns, draft: "" }
         case "aborted":
-          return { ...state, status: "stopped", turns: answer(true), draft: "" }
+          return { ...state, status: "stopped", turns: turns ?? state.turns, draft: "" }
         case "failed": {
           const { code, message, retryable } = result
           return { ...state, status: "failed", draft: "", error: { code, message, retryable } }
@@ -104,10 +93,23 @@ export function generationReducer(
           return { ...state, status: "interrupted", draft: "" }
       }
     }
-
-    case "reset":
-      return initialGenerationState
   }
+}
+
+/**
+ * The conversation a finished run leaves behind: its answer appended, marked when the user stopped it.
+ * Null when nothing settles: a failed or interrupted run keeps the question for a retry.
+ */
+export function settleTurns(
+  turns: ChatTurn[],
+  runId: string,
+  answer: string,
+  result: RunResult,
+): ChatTurn[] | null {
+  if (result.status !== "completed" && result.status !== "aborted") return null
+  if (!answer) return turns
+  const stopped = result.status === "aborted" || undefined
+  return [...turns, { id: `${runId}-assistant`, role: "assistant", content: answer, stopped }]
 }
 
 /** Retrying a stopped answer replaces it; a failed one left no answer behind. */

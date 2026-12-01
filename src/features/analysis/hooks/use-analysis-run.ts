@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useRef } from "react"
-import { streamRun } from "../services/stream-run"
-import { analysisReducer, initialAnalysisState } from "../state/analysis-reducer"
+import { type RunResult, streamRun } from "../services/stream-run"
+import { analysisReducer, initialAnalysisState } from "../state/analyze-run-reducer"
 import type { AnalyzeRequest } from "../types"
 
 export function useAnalysisRun() {
@@ -9,7 +9,8 @@ export function useAnalysisRun() {
 
   useEffect(() => () => controllerRef.current?.abort(), [])
 
-  async function start(briefing: string) {
+  /** Resolves with how the run ended, or null when a newer run replaced it. */
+  async function start(briefing: string): Promise<RunResult | null> {
     controllerRef.current?.abort()
     const controller = new AbortController()
     controllerRef.current = controller
@@ -22,17 +23,12 @@ export function useAnalysisRun() {
       { signal: controller.signal, onEvent: (event) => dispatch({ type: "event", event }) },
     )
     dispatch({ type: "finished", runId, result })
-    if (controllerRef.current === controller) controllerRef.current = null
+    if (controllerRef.current !== controller) return null
+    controllerRef.current = null
+    return result
   }
 
   const stop = () => controllerRef.current?.abort()
 
-  const retry = () => start(state.briefing)
-
-  function reset() {
-    controllerRef.current?.abort()
-    dispatch({ type: "reset" })
-  }
-
-  return { state, start, stop, retry, reset }
+  return { state, start, stop }
 }

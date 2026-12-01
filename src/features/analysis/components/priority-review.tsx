@@ -17,6 +17,8 @@ type PriorityReviewProps = {
   onRestore: () => void
   onGenerate: (priorities: Priority[]) => void
   onEditBriefing: () => void
+  submitLabel?: string
+  submitNote?: string
   headingRef?: Ref<HTMLHeadingElement>
 }
 
@@ -29,6 +31,8 @@ export function PriorityReview({
   onRestore,
   onGenerate,
   onEditBriefing,
+  submitLabel = "Generate recommendations",
+  submitNote,
   headingRef,
 }: PriorityReviewProps) {
   const [attempted, setAttempted] = useState(false)
@@ -227,9 +231,12 @@ export function PriorityReview({
             aria-describedby={attempted && blocker ? "generate-blocker" : undefined}
           >
             <Sparkles aria-hidden="true" />
-            Generate recommendations
+            {submitLabel}
           </Button>
         </div>
+        {submitNote && !(attempted && blocker) && (
+          <p className="text-right text-sm text-muted-foreground">{submitNote}</p>
+        )}
         {attempted && blocker && (
           <p id="generate-blocker" role="alert" className="text-right text-sm text-destructive">
             {blocker}

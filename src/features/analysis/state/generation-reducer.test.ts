@@ -19,8 +19,6 @@ const run = (state: GenerationState, ...actions: GenerationAction[]) =>
 const started = run(initialGenerationState, {
   type: "started",
   runId: "r1",
-  briefing: "Solana briefing",
-  priorities: [{ id: "jobs", text: "Jobs" }],
   prompt: "Generate recommendations",
 })
 

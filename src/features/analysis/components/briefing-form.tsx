@@ -3,24 +3,27 @@ import { ArrowRight, FileText } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { SAMPLE_BRIEFING } from "../data/sample"
 import { LIMITS } from "../types"
 
 type BriefingFormProps = {
-  value: string
-  onChange: (value: string) => void
+  /** The briefing last sent for analysis, if any. */
+  submitted: string
+  /** Whether priorities or recommendations exist that a new analysis would replace. */
+  replacesLater: boolean
   onSubmit: (briefing: string) => void
-  onLoadExample: () => void
   headingRef?: Ref<HTMLHeadingElement>
 }
 
 export function BriefingForm({
-  value,
-  onChange,
+  submitted,
+  replacesLater,
   onSubmit,
-  onLoadExample,
   headingRef,
 }: BriefingFormProps) {
+  const [value, setValue] = useState(submitted)
   const [attempted, setAttempted] = useState(false)
+  const edited = submitted !== "" && value.trim() !== submitted
   const length = value.trim().length
   const tooShort = length < LIMITS.briefingMin
   const showError = attempted && tooShort
@@ -47,7 +50,7 @@ export function BriefingForm({
           id="briefing"
           rows={8}
           value={value}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => setValue(event.target.value)}
           maxLength={LIMITS.briefingMax}
           placeholder="Region, challenges, constraints, and what decision-makers need…"
           aria-invalid={showError}
@@ -69,7 +72,7 @@ export function BriefingForm({
           type="button"
           variant="secondary"
           className="h-11 rounded-full px-5"
-          onClick={onLoadExample}
+          onClick={() => setValue(SAMPLE_BRIEFING)}
         >
           <FileText aria-hidden="true" />
           Use example
@@ -79,6 +82,14 @@ export function BriefingForm({
           <ArrowRight aria-hidden="true" />
         </Button>
       </div>
+      {edited && replacesLater && (
+        <div className="-mt-2 flex flex-wrap items-center justify-end gap-x-3 text-sm text-muted-foreground">
+          Analyzing again replaces the priorities and recommendations.
+          <Button variant="link" className="h-11 px-0" onClick={() => setValue(submitted)}>
+            Discard edit
+          </Button>
+        </div>
+      )}
     </form>
   )
 }

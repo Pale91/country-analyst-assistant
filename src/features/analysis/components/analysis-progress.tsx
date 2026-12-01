@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import type { AnalysisState, AnalysisStep } from "../state/analysis-reducer"
+import type { AnalysisState, AnalysisStep } from "../state/analyze-run-reducer"
 
 type AnalysisProgressProps = Pick<AnalysisState, "status" | "steps" | "error"> & {
   onStop: () => void

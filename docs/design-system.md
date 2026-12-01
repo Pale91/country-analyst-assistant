@@ -26,7 +26,7 @@ Radius: `--radius: 0.75rem`. Controls use `rounded-full` (pill buttons, inputs i
 
 ## Patterns
 
-- **Layout:** `bg-brand` header band with the pill stepper, then white cards pulled up over it (`-mt-16`). Main column + context sidebar in a `flex flex-wrap` row; the sidebar stacks under the main column on mobile.
+- **Layout:** `bg-brand` header band with the pill stepper, then white cards pulled up over it (`-mt-24`). Main column + context sidebar in a `flex flex-wrap` row; the sidebar stacks under the main column on mobile.
 - **Buttons:** shadcn `Button` with `rounded-full`. Primary for the one main action per screen, `secondary` for soft actions, `ghost` for Back/Cancel, `size="icon"` with an `aria-label` for Copy, Regenerate, Move up/down, Remove.
 - **Status:** shadcn `Badge` (Writing, Done, Stopped, Interrupted, Failed, Out of date). One-line `Alert` with a single action for stopped / interrupted / failed / stale.
 - **Copy:** short. One heading per screen, no helper paragraphs; error text only when there is an error.
