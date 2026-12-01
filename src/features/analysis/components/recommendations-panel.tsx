@@ -195,7 +195,6 @@ function Turn({ turn }: { turn: ChatTurn }) {
   if (turn.role === "user") {
     return (
       <div className="ml-auto max-w-[85%] rounded-2xl bg-secondary px-4 py-3">
-        <span className="sr-only">You asked: </span>
         <p className="whitespace-pre-wrap">{turn.content}</p>
       </div>
     )

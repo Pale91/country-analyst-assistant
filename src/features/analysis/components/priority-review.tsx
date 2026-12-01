@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type Ref } from "react"
 import { ChevronDown, ChevronUp, Pencil, Plus, RotateCcw, Sparkles, Trash2 } from "lucide-react"
 import { cn } from "cn"
-import { LiveRegion } from "@/components/live-region"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -37,7 +36,6 @@ export function PriorityReview({
 }: PriorityReviewProps) {
   const [attempted, setAttempted] = useState(false)
   const focusIdRef = useRef<string | null>(null)
-  const [announcement, setAnnouncement] = useState("")
 
   const selected = items.filter((item) => item.enabled)
   const emptySelected = selected.filter((item) => !item.text.trim())
@@ -77,7 +75,6 @@ export function PriorityReview({
     const keep = direction === -1 ? "up" : "down"
     const other = direction === -1 ? "down" : "up"
     focusIdRef.current = `move-${atEdge ? other : keep}-${id}`
-    setAnnouncement(`Moved to position ${target + 1} of ${items.length}`)
   }
 
   function add() {
@@ -94,7 +91,6 @@ export function PriorityReview({
 
   return (
     <section aria-labelledby="priorities-heading" className="flex flex-col gap-5">
-      <LiveRegion message={announcement} />
       <div className="flex items-center justify-between gap-4">
         <h1
           id="priorities-heading"

@@ -1,7 +1,6 @@
 import { useEffect, useEffectEvent } from "react"
-import { LiveRegion } from "@/components/live-region"
 import { useGenerationRun } from "../hooks/use-generation-run"
-import type { ChatTurn, GenerationState } from "../state/generation-reducer"
+import type { ChatTurn } from "../state/generation-reducer"
 import type { Priority } from "../types"
 import { RecommendationsPanel } from "./recommendations-panel"
 
@@ -37,30 +36,13 @@ export function ResultsView({
   useEffect(() => startFirstRun(), [])
 
   return (
-    <>
-      <LiveRegion message={announce(state)} />
-      <RecommendationsPanel
-        state={state}
-        onStop={stop}
-        onRetry={retry}
-        onRegenerate={generate}
-        onFollowUp={followUp}
-        onBack={onBack}
-      />
-    </>
+    <RecommendationsPanel
+      state={state}
+      onStop={stop}
+      onRetry={retry}
+      onRegenerate={generate}
+      onFollowUp={followUp}
+      onBack={onBack}
+    />
   )
-}
-
-function announce(state: GenerationState): string {
-  switch (state.status) {
-    case "running":
-      return "Generating recommendations"
-    case "completed":
-      return "Recommendations ready"
-    case "stopped":
-      return "Generation stopped"
-    // Interrupted and failed render an alert, which announces itself.
-    default:
-      return ""
-  }
 }

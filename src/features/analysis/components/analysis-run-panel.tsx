@@ -1,8 +1,7 @@
 import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "react"
-import { LiveRegion } from "@/components/live-region"
 import { useAnalysisRun } from "../hooks/use-analysis-run"
 import type { AnalysisNote } from "../state/analysis-flow-reducer"
-import type { AnalysisState, AnalysisStep } from "../state/analyze-run-reducer"
+import type { AnalysisStep } from "../state/analyze-run-reducer"
 import type { Priority } from "../types"
 import { AnalysisProgress } from "./analysis-progress"
 
@@ -64,21 +63,18 @@ export function AnalysisRunPanel({
   }, [status, headingRef])
 
   return (
-    <>
-      <LiveRegion message={wrappingUp ? `${WRAP_UP_STEP.label}…` : announce(state)} />
-      <AnalysisProgress
-        status={status}
-        steps={[...state.steps, { ...WRAP_UP_STEP, status: wrappingUp ? "running" : "pending" }]}
-        error={state.error}
-        onStop={stop}
-        onRetry={() => {
-          onRunningChange(true)
-          void analyze()
-        }}
-        onEditBriefing={onEditBriefing}
-        headingRef={headingRef}
-      />
-    </>
+    <AnalysisProgress
+      status={status}
+      steps={[...state.steps, { ...WRAP_UP_STEP, status: wrappingUp ? "running" : "pending" }]}
+      error={state.error}
+      onStop={stop}
+      onRetry={() => {
+        onRunningChange(true)
+        void analyze()
+      }}
+      onEditBriefing={onEditBriefing}
+      headingRef={headingRef}
+    />
   )
 }
 
@@ -86,20 +82,4 @@ function toNotes(steps: AnalysisStep[]): AnalysisNote[] {
   return steps.flatMap(({ stepId, label, summary }) =>
     summary ? [{ stepId, label, summary }] : [],
   )
-}
-
-function announce(state: AnalysisState): string {
-  switch (state.status) {
-    case "running": {
-      const current = state.steps.find((step) => step.status === "running")
-      if (current) return `${current.label}…`
-      const last = state.steps.findLast((step) => step.status === "done")
-      return last ? `${last.label}: done` : "Starting analysis"
-    }
-    case "stopped":
-      return "Analysis stopped"
-    // Interrupted and failed render a role="alert", which announces itself.
-    default:
-      return ""
-  }
 }
