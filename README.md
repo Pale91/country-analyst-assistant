@@ -4,6 +4,7 @@ Turns a country briefing into reviewed priorities and streamed recommendations.
 Built with Next.js 16, React 19, TypeScript, Tailwind CSS with shadcn/ui, and Mastra for the LLM call.
 
 ## Recording
+
 [link (Google Drive)](https://drive.google.com/file/d/1zsPlS-E7ORNm50gE6L_ZgmNcdXApochT/view?usp=sharing)
 
 ## Getting started
@@ -13,10 +14,15 @@ Requires Node 20.9 or later.
 ```bash
 npm install
 cp .env.example .env.local
+```
+
+Set `OPENROUTER_API_KEY` in `.env.local` to your own OpenRouter key. You can create one for free at [openrouter.ai/keys](https://openrouter.ai/keys). The default `MODEL` is a free model, so no credits are needed. Then start the app:
+
+```bash
 npm run dev
 ```
 
-Open http://localhost:3000. `.env.example` already contains a working OpenRouter key and a free model, so there is nothing else to set up. The key exists only for this project, can only use free models, and expires about 30 days after submission. Feel free to use it.
+Open http://localhost:3000.
 
 | Script              | What it does         |
 | ------------------- | -------------------- |
@@ -27,12 +33,12 @@ Open http://localhost:3000. `.env.example` already contains a working OpenRouter
 
 ## Configuration
 
-| Variable                               | Description                                                                                                                                            |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `MODEL`                                | Any Mastra model id, `<provider or gateway>/<model>` ([list](https://mastra.ai/models)). Default: `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`. |
-| `OPENROUTER_API_KEY`                   | Required for `openrouter/` models.                                                                                                                     |
-| `AZURE_RESOURCE_NAME`, `AZURE_API_KEY` | Required for `azure-openai/` models.                                                                                                                   |
-| `LLM_TIMEOUT_MS`                       | Optional. Timeout for one generation, default `60000`.                                                                                                 |
+| Variable                               | Description                                                                                                                                                              |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `MODEL`                                | Any Mastra model id, `<provider or gateway>/<model>` ([list](https://mastra.ai/models)). Default in `.env.example`: `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`. |
+| `OPENROUTER_API_KEY`                   | Required for `openrouter/` models.                                                                                                                                       |
+| `AZURE_RESOURCE_NAME`, `AZURE_API_KEY` | Required for `azure-openai/` models.                                                                                                                                     |
+| `LLM_TIMEOUT_MS`                       | Optional. Timeout for one generation, default `60000`.                                                                                                                   |
 
 The variables are validated when the server starts, with a message naming any that are missing. Keys are only read on the server.
 
