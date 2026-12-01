@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import type { AnalysisState, AnalysisStep } from "../state/analysis-reducer"
+import type { AnalysisState, AnalysisStep } from "../state/analyze-run-reducer"
 
 type AnalysisProgressProps = Pick<AnalysisState, "status" | "steps" | "error"> & {
   onStop: () => void
@@ -76,8 +76,6 @@ export function AnalysisProgress({
   )
 }
 
-const STEP_STATE_TEXT = { pending: "not started", running: "in progress", done: "done" } as const
-
 function StepRow({ step, number }: { step: AnalysisStep; number: number }) {
   return (
     <li className="flex items-center gap-3 rounded-xl bg-muted px-4 py-3">
@@ -98,7 +96,6 @@ function StepRow({ step, number }: { step: AnalysisStep; number: number }) {
         className={cn("flex-1 font-medium", step.status === "pending" && "text-muted-foreground")}
       >
         {step.label}
-        <span className="sr-only">, {STEP_STATE_TEXT[step.status]}</span>
       </span>
       {step.status === "done" && step.summary && (
         <span className="text-sm text-muted-foreground">{step.summary}</span>
@@ -111,7 +108,6 @@ type RunAlertProps = Pick<AnalysisState, "status" | "error"> & { onRetry: () => 
 
 function RunAlert({ status, error, onRetry }: RunAlertProps) {
   if (status === "stopped") {
-    // Announced through the page's live region; a stop is not an error.
     return (
       <Alert role="none" className="border-border bg-muted">
         <AlertDescription className="text-foreground">

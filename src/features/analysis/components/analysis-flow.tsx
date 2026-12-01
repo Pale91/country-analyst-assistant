@@ -1,138 +1,127 @@
-"use client"
-
-import { useEffect, useRef, useState } from "react"
-import { LiveRegion } from "@/components/live-region"
+import { RotateCcw } from "lucide-react"
+import { Activity, useEffect, useReducer, useRef, useState } from "react"
 import { Card } from "@/components/ui/card"
-import { REFERENCE_NOTES, SAMPLE_BRIEFING } from "../data/sample"
-import { useAnalysisRun } from "../hooks/use-analysis-run"
-import { useGenerationRun } from "../hooks/use-generation-run"
-import type { AnalysisState, AnalysisStep } from "../state/analysis-reducer"
-import type { GenerationState } from "../state/generation-reducer"
-import { AnalysisProgress } from "./analysis-progress"
-import { BriefingForm } from "./briefing-form"
-import { type EditablePriority, PriorityReview } from "./priority-review"
-import { RecommendationsPanel } from "./recommendations-panel"
+import { REFERENCE_NOTES } from "../data/sample"
+import { type SavedAnalysis, saveAnalysis } from "../services/analysis-storage"
+import {
+  type FlowStep,
+  analysisFlowReducer,
+  getAvailableSteps,
+  initialAnalysisFlowState,
+} from "../state/analysis-flow-reducer"
+import { BriefingView } from "./briefing-view"
+import { PrioritiesView } from "./priorities-view"
 import { ReferenceNotes } from "./reference-notes"
+import { ResultsView } from "./results-view"
+import { StepNav } from "./step-nav"
 
 const CARD_CLASS = "rounded-2xl [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]"
 
-// Purely visual: holds the finished steps on screen briefly before swapping to the priorities.
-const WRAP_UP_MS = 2000
-const WRAP_UP_STEP: AnalysisStep = { stepId: "wrap-up", label: "Wrapping up", status: "pending" }
+type AnalysisFlowProps = {
+  initial?: SavedAnalysis | null
+  onStartOver?: () => void
+}
 
-export function AnalysisFlow() {
-  const [briefing, setBriefing] = useState("")
-  const { state, start, stop, retry, reset } = useAnalysisRun()
-  const generation = useGenerationRun()
-  // The user's edits to the proposed priorities, reset whenever a new analysis completes.
-  const [review, setReview] = useState<{ runId: string | null; items: EditablePriority[] }>({
-    runId: null,
-    items: [],
-  })
-  const headingRef = useRef<HTMLHeadingElement>(null)
-  const [revealedRunId, setRevealedRunId] = useState<string | null>(null)
+export function AnalysisFlow({ initial, onStartOver }: AnalysisFlowProps) {
+  const [state, dispatch] = useReducer(
+    analysisFlowReducer,
+    initial?.state ?? initialAnalysisFlowState,
+  )
+  const [step, setStep] = useState<FlowStep>(() =>
+    initial && getAvailableSteps(initial.state).includes(initial.step) ? initial.step : "briefing",
+  )
+  const [running, setRunning] = useState(false)
+  // Each Generate starts a new conversation, so the results view is remounted.
+  const [generation, setGeneration] = useState(0)
+  const viewsRef = useRef<HTMLDivElement>(null)
 
-  const completed = state.status === "completed"
-  const wrappingUp = completed && revealedRunId !== state.runId
+  const availableSteps = getAvailableSteps(state)
+  const mode = (view: FlowStep) => (view === step ? "visible" : "hidden")
 
+  useEffect(() => saveAnalysis({ state, step }), [state, step])
+
+  const previousStep = useRef(step)
   useEffect(() => {
-    if (!completed) return
-    const timer = setTimeout(() => setRevealedRunId(state.runId), WRAP_UP_MS)
-    return () => clearTimeout(timer)
-  }, [completed, state.runId])
-
-  const generating = generation.state.status !== "idle"
-  // The wrap-up is still the running view, so focus stays put until the priorities appear.
-  // Within the results view focus is handled by the panel, so status changes there don't move it.
-  const viewStatus = generating ? "results" : wrappingUp ? "running" : state.status
-  const previousViewStatus = useRef(viewStatus)
-
-  // The control the user pressed (Analyze, Stop, Retry) unmounts on each status change, so focus goes to the new heading.
-  useEffect(() => {
-    if (previousViewStatus.current === viewStatus) return
-    previousViewStatus.current = viewStatus
-    headingRef.current?.focus()
-  }, [viewStatus])
-
-  const showSidebar = state.status !== "idle"
-  const showPriorities = completed && !wrappingUp
-
-  const proposedItems = () => state.priorities.map((priority) => ({ ...priority, enabled: true }))
-  if (completed && review.runId !== state.runId)
-    setReview({ runId: state.runId, items: proposedItems() })
-  const edited = JSON.stringify(review.items) !== JSON.stringify(proposedItems())
-
-  // The briefing is the input to everything after it, so editing it discards the results too.
-  function editBriefing() {
-    generation.reset()
-    reset()
-  }
+    if (previousStep.current === step) return
+    previousStep.current = step
+    viewsRef.current?.querySelector<HTMLElement>(`[data-step="${step}"] h1`)?.focus()
+  }, [step])
 
   return (
     <>
-      <LiveRegion
-        message={
-          generating
-            ? announceGeneration(generation.state)
-            : wrappingUp
-              ? `${WRAP_UP_STEP.label}…`
-              : announce(state)
-        }
-      />
+      <div className="mb-6 flex items-center justify-center gap-2">
+        <StepNav
+          current={step}
+          availableSteps={availableSteps}
+          locked={running}
+          onSelect={setStep}
+        />
+        {onStartOver && state.briefing && (
+          <button
+            type="button"
+            onClick={onStartOver}
+            disabled={running}
+            className="flex h-12 items-center gap-2 rounded-full bg-brand-foreground/10 px-4 text-sm font-medium text-brand-foreground outline-none hover:bg-brand-foreground/20 focus-visible:ring-3 focus-visible:ring-brand-muted disabled:opacity-50 disabled:hover:bg-brand-foreground/10"
+          >
+            <RotateCcw aria-hidden="true" className="size-4" />
+            <span className="sr-only sm:not-sr-only">Start over</span>
+          </button>
+        )}
+      </div>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <Card className={`${CARD_CLASS} flex-1`}>
-          <div className="px-(--card-spacing)">
-            {state.status === "idle" && (
-              <BriefingForm
-                value={briefing}
-                onChange={setBriefing}
-                onSubmit={start}
-                onLoadExample={() => setBriefing(SAMPLE_BRIEFING)}
-                headingRef={headingRef}
-              />
+          <div ref={viewsRef} className="px-(--card-spacing)">
+            {/* Hidden views keep their drafts; views whose input was reset are unmounted. */}
+            <Activity mode={mode("briefing")}>
+              <div data-step="briefing">
+                <BriefingView
+                  submitted={state.briefing}
+                  replacesLater={availableSteps.length > 1}
+                  onSubmit={(briefing) => dispatch({ type: "briefingSubmitted", briefing })}
+                  onAnalyzed={({ notes, proposed }) => {
+                    dispatch({ type: "analyzed", notes, proposed })
+                    setStep("priorities")
+                  }}
+                  onRunningChange={setRunning}
+                />
+              </div>
+            </Activity>
+            {availableSteps.includes("priorities") && (
+              <Activity mode={mode("priorities")}>
+                <div data-step="priorities">
+                  <PrioritiesView
+                    proposed={state.proposed}
+                    submitted={state.priorities}
+                    onGenerate={(priorities) => {
+                      dispatch({ type: "prioritiesSubmitted", priorities })
+                      setGeneration((count) => count + 1)
+                      setStep("results")
+                    }}
+                    onShowResults={() => setStep("results")}
+                    onEditBriefing={() => setStep("briefing")}
+                  />
+                </div>
+              </Activity>
             )}
-            {showPriorities && !generating && (
-              <PriorityReview
-                items={review.items}
-                edited={edited}
-                onChange={(items) => setReview({ runId: state.runId, items })}
-                onRestore={() => setReview({ runId: state.runId, items: proposedItems() })}
-                onGenerate={(priorities) => generation.generate(state.briefing, priorities)}
-                onEditBriefing={editBriefing}
-                headingRef={headingRef}
-              />
-            )}
-            {showPriorities && generating && (
-              <RecommendationsPanel
-                state={generation.state}
-                onStop={generation.stop}
-                onRetry={generation.retry}
-                onRegenerate={() =>
-                  generation.generate(generation.state.briefing, generation.state.priorities)
-                }
-                onFollowUp={generation.followUp}
-                onBack={generation.reset}
-                headingRef={headingRef}
-              />
-            )}
-            {state.status !== "idle" && (!completed || wrappingUp) && (
-              <AnalysisProgress
-                status={state.status}
-                steps={[
-                  ...state.steps,
-                  { ...WRAP_UP_STEP, status: wrappingUp ? "running" : "pending" },
-                ]}
-                error={state.error}
-                onStop={stop}
-                onRetry={retry}
-                onEditBriefing={reset}
-                headingRef={headingRef}
-              />
+            {availableSteps.includes("results") && (
+              <Activity mode={mode("results")}>
+                <div data-step="results">
+                  <ResultsView
+                    key={generation}
+                    briefing={state.briefing}
+                    priorities={state.priorities}
+                    initialTurns={state.result}
+                    onSettled={(turns) => dispatch({ type: "resultSettled", turns })}
+                    onRunningChange={setRunning}
+                    onBack={() => setStep("priorities")}
+                  />
+                </div>
+              </Activity>
             )}
           </div>
         </Card>
 
-        {showSidebar && (
+        {state.briefing && (
           <aside aria-label="Context" className="flex w-full flex-col gap-6 lg:w-80">
             <Card className={CARD_CLASS}>
               <section
@@ -145,9 +134,19 @@ export function AnalysisFlow() {
                 <p className="text-sm whitespace-pre-wrap text-muted-foreground">
                   {state.briefing}
                 </p>
+                {state.notes.length > 0 && (
+                  <ul className="flex flex-col gap-1 text-sm">
+                    {state.notes.map((note) => (
+                      <li key={note.stepId}>
+                        <span className="font-medium">{note.label}:</span>{" "}
+                        <span className="text-muted-foreground">{note.summary}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </section>
             </Card>
-            {showPriorities && generating && (
+            {state.priorities.length > 0 && (
               <Card className={CARD_CLASS}>
                 <section
                   aria-labelledby="approved-priorities-heading"
@@ -157,14 +156,14 @@ export function AnalysisFlow() {
                     Priorities
                   </h2>
                   <ol className="list-decimal pl-5 text-sm text-muted-foreground">
-                    {generation.state.priorities.map((priority) => (
+                    {state.priorities.map((priority) => (
                       <li key={priority.id}>{priority.text}</li>
                     ))}
                   </ol>
                 </section>
               </Card>
             )}
-            {showPriorities && (
+            {state.proposed.length > 0 && (
               <Card className={CARD_CLASS}>
                 <div className="px-(--card-spacing)">
                   <ReferenceNotes notes={REFERENCE_NOTES} />
@@ -176,36 +175,4 @@ export function AnalysisFlow() {
       </div>
     </>
   )
-}
-
-function announceGeneration(state: GenerationState): string {
-  switch (state.status) {
-    case "running":
-      return "Generating recommendations"
-    case "completed":
-      return "Recommendations ready"
-    case "stopped":
-      return "Generation stopped"
-    // Interrupted and failed render an alert, which announces itself.
-    default:
-      return ""
-  }
-}
-
-function announce(state: AnalysisState): string {
-  switch (state.status) {
-    case "running": {
-      const current = state.steps.find((step) => step.status === "running")
-      if (current) return `${current.label}…`
-      const last = state.steps.findLast((step) => step.status === "done")
-      return last ? `${last.label}: done` : "Starting analysis"
-    }
-    case "completed":
-      return `${state.priorities.length} priorities proposed`
-    case "stopped":
-      return "Analysis stopped"
-    // Interrupted and failed render a role="alert", which announces itself.
-    default:
-      return ""
-  }
 }

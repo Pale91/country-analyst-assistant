@@ -79,6 +79,19 @@ describe("streamRun", () => {
     ])
   })
 
+  it("handles events split across chunks and several events in one chunk", async () => {
+    const first = delta(1, "Hello")
+    mockFetch([first.slice(0, 10), first.slice(10) + delta(2, " world"), completed(3)])
+    const { result, onEvent } = run()
+
+    expect(await result).toEqual({ status: "completed" })
+    expect(onEvent.mock.calls.map(([event]) => event.payload.text ?? event.type)).toEqual([
+      "Hello",
+      " world",
+      "run.completed",
+    ])
+  })
+
   it("returns the payload of run.failed", async () => {
     const failure = { code: "rate_limited", message: "Slow down", retryable: true }
     mockFetch([sse({ seq: 1, type: "run.failed", payload: failure })])
