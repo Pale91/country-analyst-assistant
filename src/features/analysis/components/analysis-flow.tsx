@@ -1,5 +1,4 @@
-"use client"
-
+import { RotateCcw } from "lucide-react"
 import { Activity, useEffect, useReducer, useRef, useState } from "react"
 import { Card } from "@/components/ui/card"
 import { REFERENCE_NOTES } from "../data/sample"
@@ -18,7 +17,12 @@ import { StepNav } from "./step-nav"
 
 const CARD_CLASS = "rounded-2xl [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]"
 
-export function AnalysisFlow({ initial }: { initial?: SavedAnalysis | null }) {
+type AnalysisFlowProps = {
+  initial?: SavedAnalysis | null
+  onStartOver?: () => void
+}
+
+export function AnalysisFlow({ initial, onStartOver }: AnalysisFlowProps) {
   const [state, dispatch] = useReducer(
     analysisFlowReducer,
     initial?.state ?? initialAnalysisFlowState,
@@ -45,7 +49,25 @@ export function AnalysisFlow({ initial }: { initial?: SavedAnalysis | null }) {
 
   return (
     <>
-      <StepNav current={step} availableSteps={availableSteps} locked={running} onSelect={setStep} />
+      <div className="mb-6 flex items-center justify-center gap-2">
+        <StepNav
+          current={step}
+          availableSteps={availableSteps}
+          locked={running}
+          onSelect={setStep}
+        />
+        {onStartOver && state.briefing && (
+          <button
+            type="button"
+            onClick={onStartOver}
+            disabled={running}
+            className="flex h-12 items-center gap-2 rounded-full bg-brand-foreground/10 px-4 text-sm font-medium text-brand-foreground outline-none hover:bg-brand-foreground/20 focus-visible:ring-3 focus-visible:ring-brand-muted disabled:opacity-50 disabled:hover:bg-brand-foreground/10"
+          >
+            <RotateCcw aria-hidden="true" className="size-4" />
+            <span className="sr-only sm:not-sr-only">Start over</span>
+          </button>
+        )}
+      </div>
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <Card className={`${CARD_CLASS} flex-1`}>
           <div ref={viewsRef} className="px-(--card-spacing)">

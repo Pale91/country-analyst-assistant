@@ -17,7 +17,7 @@ type StepNavProps = {
 
 export function StepNav({ current, availableSteps, locked, onSelect }: StepNavProps) {
   return (
-    <nav aria-label="Steps" className="mb-6 flex justify-center">
+    <nav aria-label="Steps">
       <ol className="flex gap-1 rounded-full bg-brand-foreground/10 p-1">
         {FLOW_STEPS.map((step, index) => {
           const active = step.id === current

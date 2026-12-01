@@ -1,10 +1,6 @@
-"use client"
-
-import { Suspense, use, useState } from "react"
-import { browser } from "react-dom"
+import { Suspense } from "react"
 import { Card } from "@/components/ui/card"
-import { loadAnalysis } from "../services/analysis-storage"
-import { AnalysisFlow } from "./analysis-flow"
+import { RestoredAnalysisFlow } from "./restored-analysis-flow"
 
 export function SavedAnalysisFlow() {
   return (
@@ -12,10 +8,4 @@ export function SavedAnalysisFlow() {
       <RestoredAnalysisFlow />
     </Suspense>
   )
-}
-
-function RestoredAnalysisFlow() {
-  use(browser("The saved analysis is stored in localStorage."))
-  const [initial] = useState(loadAnalysis)
-  return <AnalysisFlow initial={initial} />
 }

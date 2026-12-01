@@ -178,4 +178,20 @@ describe("AnalysisFlow", () => {
     render(<SavedAnalysisFlow />)
     expect(await screen.findByRole("button", { name: "Use example" })).toBeVisible()
   })
+
+  it("starts over with an empty briefing that stays empty after a refresh", async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<SavedAnalysisFlow />)
+    finishAnalysis(await analyzeSample(user))
+    await screen.findByRole("heading", { name: "Review priorities" }, AFTER_WRAP_UP)
+
+    await user.click(screen.getByRole("button", { name: "Start over" }))
+    expect(screen.getByRole("textbox", { name: "Briefing" })).toHaveValue("")
+    const steps = within(screen.getByRole("navigation", { name: "Steps" }))
+    expect(steps.getByRole("button", { name: /Priorities/ })).toBeDisabled()
+
+    unmount()
+    render(<SavedAnalysisFlow />)
+    expect(await screen.findByRole("textbox", { name: "Briefing" })).toHaveValue("")
+  })
 })

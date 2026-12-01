@@ -41,3 +41,11 @@ export function saveAnalysis(analysis: SavedAnalysis) {
     // Not saving only costs the restore on refresh.
   }
 }
+
+export function clearAnalysis() {
+  try {
+    localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Nothing stored that can be read either.
+  }
+}
