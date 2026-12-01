@@ -17,6 +17,14 @@ const toEditable = (priorities: Priority[]): EditablePriority[] =>
 const samePriorities = (a: Priority[], b: Priority[]) =>
   a.length === b.length && a.every((item, i) => item.id === b[i].id && item.text === b[i].text)
 
+// Approved priorities first, in their order, then the proposed ones left out, unticked.
+function initialItems(proposed: Priority[], submitted: Priority[]): EditablePriority[] {
+  if (submitted.length === 0) return toEditable(proposed)
+  const approvedIds = new Set(submitted.map((priority) => priority.id))
+  const left = proposed.filter((priority) => !approvedIds.has(priority.id))
+  return [...toEditable(submitted), ...left.map((priority) => ({ ...priority, enabled: false }))]
+}
+
 const isUntouched = (items: EditablePriority[], proposed: Priority[]) =>
   items.every((item) => item.enabled) && samePriorities(items, proposed)
 
@@ -27,7 +35,7 @@ export function PrioritiesView({
   onShowResults,
   onEditBriefing,
 }: PrioritiesViewProps) {
-  const [items, setItems] = useState(() => toEditable(proposed))
+  const [items, setItems] = useState(() => initialItems(proposed, submitted))
 
   const approved = items
     .filter((item) => item.enabled)

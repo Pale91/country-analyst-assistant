@@ -159,9 +159,12 @@ describe("AnalysisFlow", () => {
     const user = userEvent.setup()
     const { unmount } = render(<SavedAnalysisFlow />)
     finishAnalysis(await analyzeSample(user))
-    await user.click(
-      await screen.findByRole("button", { name: "Generate recommendations" }, AFTER_WRAP_UP),
-    )
+    const edited = "Launch apprenticeship pilots with local employers."
+    const firstPriority = await screen.findByRole("textbox", { name: "Priority 1" }, AFTER_WRAP_UP)
+    await user.clear(firstPriority)
+    await user.type(firstPriority, edited)
+    await user.click(screen.getByRole("checkbox", { name: "Include priority 3" }))
+    await user.click(screen.getByRole("button", { name: "Generate recommendations" }))
     answer(await api.generate.getRun(), ANSWER)
     expect(await screen.findByText(ANSWER_ITEM)).toBeVisible()
 
@@ -170,7 +173,10 @@ describe("AnalysisFlow", () => {
     expect(await screen.findByText(ANSWER_ITEM)).toBeVisible()
     const steps = within(screen.getByRole("navigation", { name: "Steps" }))
     await user.click(steps.getByRole("button", { name: /Priorities/ }))
-    expect(await screen.findByDisplayValue(PROPOSED[0].text)).toBeVisible()
+    // The review shows what was approved, not the original proposal.
+    expect(await screen.findByRole("textbox", { name: "Priority 1" })).toHaveValue(edited)
+    expect(screen.getByRole("checkbox", { name: "Include priority 3" })).not.toBeChecked()
+    expect(screen.getByRole("button", { name: "View recommendations" })).toBeVisible()
   })
 
   it("starts fresh when the saved analysis is unreadable", async () => {
