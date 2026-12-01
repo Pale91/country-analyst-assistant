@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it } from "vitest"
 import { SAMPLE_BRIEFING } from "../data/sample"
 import { GENERATE_PROMPT } from "../hooks/use-generation-run"
 import { type MockRun, mockApi } from "../test/api-mock"
 import { ANALYSIS_STEPS, type AnalyzeRequest, type GenerateRequest } from "../types"
 import { AnalysisFlow } from "./analysis-flow"
+import { SavedAnalysisFlow } from "./saved-analysis-flow"
 
 const api = mockApi()
 
@@ -46,6 +47,8 @@ function answer(run: MockRun<GenerateRequest>, text: string) {
   run.send("response.delta", { text })
   run.send("run.completed", {})
 }
+
+beforeEach(() => localStorage.clear())
 
 describe("AnalysisFlow", () => {
   it("turns a briefing into recommendations and answers a follow-up", async () => {
@@ -150,5 +153,29 @@ describe("AnalysisFlow", () => {
     expect(await screen.findByText(ANSWER_ITEM)).toBeVisible()
     expect(screen.queryByText("Stopped")).not.toBeInTheDocument()
     expect(screen.queryByText(partialItem)).not.toBeInTheDocument()
+  })
+
+  it("restores the analysis after a refresh", async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<SavedAnalysisFlow />)
+    finishAnalysis(await analyzeSample(user))
+    await user.click(
+      await screen.findByRole("button", { name: "Generate recommendations" }, AFTER_WRAP_UP),
+    )
+    answer(await api.generate.getRun(), ANSWER)
+    expect(await screen.findByText(ANSWER_ITEM)).toBeVisible()
+
+    unmount()
+    render(<SavedAnalysisFlow />)
+    expect(await screen.findByText(ANSWER_ITEM)).toBeVisible()
+    const steps = within(screen.getByRole("navigation", { name: "Steps" }))
+    await user.click(steps.getByRole("button", { name: /Priorities/ }))
+    expect(await screen.findByDisplayValue(PROPOSED[0].text)).toBeVisible()
+  })
+
+  it("starts fresh when the saved analysis is unreadable", async () => {
+    localStorage.setItem("analysis:v1", "{not json")
+    render(<SavedAnalysisFlow />)
+    expect(await screen.findByRole("button", { name: "Use example" })).toBeVisible()
   })
 })

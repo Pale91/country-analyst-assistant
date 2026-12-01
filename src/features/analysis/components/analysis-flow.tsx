@@ -3,6 +3,7 @@
 import { Activity, useEffect, useReducer, useRef, useState } from "react"
 import { Card } from "@/components/ui/card"
 import { REFERENCE_NOTES } from "../data/sample"
+import { type SavedAnalysis, saveAnalysis } from "../services/analysis-storage"
 import {
   type FlowStep,
   analysisFlowReducer,
@@ -17,9 +18,14 @@ import { StepNav } from "./step-nav"
 
 const CARD_CLASS = "rounded-2xl [--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]"
 
-export function AnalysisFlow() {
-  const [state, dispatch] = useReducer(analysisFlowReducer, initialAnalysisFlowState)
-  const [step, setStep] = useState<FlowStep>("briefing")
+export function AnalysisFlow({ initial }: { initial?: SavedAnalysis | null }) {
+  const [state, dispatch] = useReducer(
+    analysisFlowReducer,
+    initial?.state ?? initialAnalysisFlowState,
+  )
+  const [step, setStep] = useState<FlowStep>(() =>
+    initial && getAvailableSteps(initial.state).includes(initial.step) ? initial.step : "briefing",
+  )
   const [running, setRunning] = useState(false)
   // Each Generate starts a new conversation, so the results view is remounted.
   const [generation, setGeneration] = useState(0)
@@ -27,6 +33,8 @@ export function AnalysisFlow() {
 
   const availableSteps = getAvailableSteps(state)
   const mode = (view: FlowStep) => (view === step ? "visible" : "hidden")
+
+  useEffect(() => saveAnalysis({ state, step }), [state, step])
 
   const previousStep = useRef(step)
   useEffect(() => {
