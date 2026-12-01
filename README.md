@@ -3,7 +3,8 @@
 Turns a country briefing into reviewed priorities and streamed recommendations.
 Built with Next.js 16, React 19, TypeScript, Tailwind CSS with shadcn/ui, and Mastra for the LLM call.
 
-**Recording:** [link](TODO)
+## Recording
+[link (Google Drive)](https://drive.google.com/file/d/1zsPlS-E7ORNm50gE6L_ZgmNcdXApochT/view?usp=sharing)
 
 ## Getting started
 
