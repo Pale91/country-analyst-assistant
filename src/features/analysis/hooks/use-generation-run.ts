@@ -1,6 +1,12 @@
 import { useEffect, useReducer, useRef } from "react"
 import { streamRun } from "../services/stream-run"
-import { type ChatTurn, generationReducer, initialGenerationState, toMessages, turnsToRetry } from "../state/generation-reducer"
+import {
+  type ChatTurn,
+  generationReducer,
+  initialGenerationState,
+  toMessages,
+  turnsToRetry,
+} from "../state/generation-reducer"
 import type { GenerateRequest, Priority } from "../types"
 
 export const GENERATE_PROMPT = "Generate practical recommendations for the approved priorities."
@@ -35,7 +41,10 @@ export function useGenerationRun() {
   function followUp(question: string) {
     const runId = crypto.randomUUID()
     dispatch({ type: "followedUp", runId, question })
-    return run(runId, state.briefing, state.priorities, [...state.turns, { id: runId, role: "user", content: question }])
+    return run(runId, state.briefing, state.priorities, [
+      ...state.turns,
+      { id: runId, role: "user", content: question },
+    ])
   }
 
   function retry() {

@@ -27,7 +27,8 @@ export type AnalysisAction =
   | { type: "finished"; runId: string; result: RunResult }
   | { type: "reset" }
 
-const initialSteps = (): AnalysisStep[] => ANALYSIS_STEPS.map((step) => ({ ...step, status: "pending" }))
+const initialSteps = (): AnalysisStep[] =>
+  ANALYSIS_STEPS.map((step) => ({ ...step, status: "pending" }))
 
 export const initialAnalysisState: AnalysisState = {
   runId: null,
@@ -41,7 +42,12 @@ export const initialAnalysisState: AnalysisState = {
 export function analysisReducer(state: AnalysisState, action: AnalysisAction): AnalysisState {
   switch (action.type) {
     case "started":
-      return { ...initialAnalysisState, runId: action.runId, briefing: action.briefing, status: "running" }
+      return {
+        ...initialAnalysisState,
+        runId: action.runId,
+        briefing: action.briefing,
+        status: "running",
+      }
 
     case "event": {
       // Late events from a stopped or replaced run must not touch the current one.
@@ -75,7 +81,9 @@ function applyEvent(state: AnalysisState, event: RunEvent): AnalysisState {
       const { stepId, label } = event.payload
       const exists = state.steps.some((step) => step.stepId === stepId)
       const steps = exists
-        ? state.steps.map((step) => (step.stepId === stepId ? { ...step, label, status: "running" as const } : step))
+        ? state.steps.map((step) =>
+            step.stepId === stepId ? { ...step, label, status: "running" as const } : step,
+          )
         : [...state.steps, { stepId, label, status: "running" as const }]
       return { ...state, steps }
     }

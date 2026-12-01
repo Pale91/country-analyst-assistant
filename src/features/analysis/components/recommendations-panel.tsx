@@ -20,13 +20,22 @@ type RecommendationsPanelProps = {
 
 const FOLLOW_THRESHOLD_PX = 48
 
-export function RecommendationsPanel({ state, onStop, onRetry, onRegenerate, onFollowUp, onBack, headingRef }: RecommendationsPanelProps) {
+export function RecommendationsPanel({
+  state,
+  onStop,
+  onRetry,
+  onRegenerate,
+  onFollowUp,
+  onBack,
+  headingRef,
+}: RecommendationsPanelProps) {
   const { status, turns, draft, error } = state
   const running = status === "running"
   // The first turn is the app's own "generate" instruction, not something the user typed.
   const visibleTurns = turns.slice(1)
   const latestAnswer = turns.findLast((turn) => turn.role === "assistant")
-  const canRetry = status === "stopped" || status === "interrupted" || (status === "failed" && !!error?.retryable)
+  const canRetry =
+    status === "stopped" || status === "interrupted" || (status === "failed" && !!error?.retryable)
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const followingRef = useRef(true)
@@ -35,7 +44,8 @@ export function RecommendationsPanel({ state, onStop, onRetry, onRegenerate, onF
   // Follow new text only while the user is at the bottom of the conversation; scrolling up stops it.
   function handleScroll() {
     const el = scrollRef.current
-    if (el) followingRef.current = el.scrollHeight - el.scrollTop - el.clientHeight <= FOLLOW_THRESHOLD_PX
+    if (el)
+      followingRef.current = el.scrollHeight - el.scrollTop - el.clientHeight <= FOLLOW_THRESHOLD_PX
   }
 
   // A new run (or its end, showing an alert) always brings the latest turn into view.
@@ -50,7 +60,8 @@ export function RecommendationsPanel({ state, onStop, onRetry, onRegenerate, onF
 
   // Stop unmounts when the run ends; give focus to the question box instead of losing it to <body>.
   useEffect(() => {
-    if (!running && document.activeElement === document.body) textareaRef.current?.focus({ preventScroll: true })
+    if (!running && document.activeElement === document.body)
+      textareaRef.current?.focus({ preventScroll: true })
   }, [running])
 
   async function copy() {
@@ -114,7 +125,9 @@ export function RecommendationsPanel({ state, onStop, onRetry, onRegenerate, onF
         {status === "interrupted" && (
           <Alert className="border-warning bg-warning text-warning-foreground">
             <AlertCircle aria-hidden="true" />
-            <AlertDescription className="text-warning-foreground">The connection dropped before the answer finished.</AlertDescription>
+            <AlertDescription className="text-warning-foreground">
+              The connection dropped before the answer finished.
+            </AlertDescription>
           </Alert>
         )}
         {status === "failed" && error && (
@@ -137,7 +150,12 @@ export function RecommendationsPanel({ state, onStop, onRetry, onRegenerate, onF
 
       {/* Always rendered and only disabled while streaming, so nothing shifts when a run starts or ends. */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button variant="ghost" className="h-11 rounded-full px-5" onClick={onBack} disabled={running}>
+        <Button
+          variant="ghost"
+          className="h-11 rounded-full px-5"
+          onClick={onBack}
+          disabled={running}
+        >
           <ArrowLeft aria-hidden="true" />
           Priorities
         </Button>
@@ -148,12 +166,22 @@ export function RecommendationsPanel({ state, onStop, onRetry, onRegenerate, onF
               Retry
             </Button>
           ) : (
-            <Button variant="secondary" className="h-11 rounded-full px-5" onClick={onRegenerate} disabled={running}>
+            <Button
+              variant="secondary"
+              className="h-11 rounded-full px-5"
+              onClick={onRegenerate}
+              disabled={running}
+            >
               <RotateCw aria-hidden="true" />
               Regenerate
             </Button>
           )}
-          <Button variant="secondary" className="h-11 rounded-full px-5" onClick={copy} disabled={running || !latestAnswer}>
+          <Button
+            variant="secondary"
+            className="h-11 rounded-full px-5"
+            onClick={copy}
+            disabled={running || !latestAnswer}
+          >
             <Copy aria-hidden="true" />
             Copy
           </Button>

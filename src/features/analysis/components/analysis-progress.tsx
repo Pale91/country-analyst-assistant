@@ -21,7 +21,15 @@ const HEADINGS: Partial<Record<AnalysisState["status"], string>> = {
   failed: "Analysis failed",
 }
 
-export function AnalysisProgress({ status, steps, error, onStop, onRetry, onEditBriefing, headingRef }: AnalysisProgressProps) {
+export function AnalysisProgress({
+  status,
+  steps,
+  error,
+  onStop,
+  onRetry,
+  onEditBriefing,
+  headingRef,
+}: AnalysisProgressProps) {
   const done = steps.filter((step) => step.status === "done").length
   const percent = Math.round((done / steps.length) * 100)
   const running = status === "running"
@@ -86,7 +94,9 @@ function StepRow({ step, number }: { step: AnalysisStep; number: number }) {
         {step.status === "running" && <Loader2 className="size-4 animate-spin" />}
         {step.status === "pending" && number}
       </span>
-      <span className={cn("flex-1 font-medium", step.status === "pending" && "text-muted-foreground")}>
+      <span
+        className={cn("flex-1 font-medium", step.status === "pending" && "text-muted-foreground")}
+      >
         {step.label}
         <span className="sr-only">, {STEP_STATE_TEXT[step.status]}</span>
       </span>
@@ -104,7 +114,9 @@ function RunAlert({ status, error, onRetry }: RunAlertProps) {
     // Announced through the page's live region; a stop is not an error.
     return (
       <Alert role="none" className="border-border bg-muted">
-        <AlertDescription className="text-foreground">Stopped. Your briefing is kept.</AlertDescription>
+        <AlertDescription className="text-foreground">
+          Stopped. Your briefing is kept.
+        </AlertDescription>
         <AlertActionButton onClick={onRetry} label="Retry" />
       </Alert>
     )
@@ -114,7 +126,9 @@ function RunAlert({ status, error, onRetry }: RunAlertProps) {
     return (
       <Alert className="border-warning bg-warning text-warning-foreground">
         <AlertCircle aria-hidden="true" />
-        <AlertDescription className="text-warning-foreground">The connection dropped before the analysis finished.</AlertDescription>
+        <AlertDescription className="text-warning-foreground">
+          The connection dropped before the analysis finished.
+        </AlertDescription>
         <AlertActionButton onClick={onRetry} label="Retry" />
       </Alert>
     )

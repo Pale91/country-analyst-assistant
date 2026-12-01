@@ -15,7 +15,13 @@ type FollowUpFormProps = {
   textareaRef?: Ref<HTMLTextAreaElement>
 }
 
-export function FollowUpForm({ running, disabled, onSubmit, onStop, textareaRef }: FollowUpFormProps) {
+export function FollowUpForm({
+  running,
+  disabled,
+  onSubmit,
+  onStop,
+  textareaRef,
+}: FollowUpFormProps) {
   const [question, setQuestion] = useState("")
   const canSend = !running && !disabled && question.trim().length > 0
 
@@ -51,17 +57,34 @@ export function FollowUpForm({ running, disabled, onSubmit, onStop, textareaRef 
           className="min-h-12 flex-1 resize-none rounded-xl bg-muted px-3.5 py-3"
         />
         {running ? (
-          <Button key="stop" type="button" size="icon" variant="outline" className="size-11 shrink-0 rounded-full" onClick={onStop} aria-label="Stop generating">
+          <Button
+            key="stop"
+            type="button"
+            size="icon"
+            variant="outline"
+            className="size-11 shrink-0 rounded-full"
+            onClick={onStop}
+            aria-label="Stop generating"
+          >
             <Square aria-hidden="true" className="size-3 fill-current" />
           </Button>
         ) : (
-          <Button key="send" type="submit" size="icon" className="size-11 shrink-0 rounded-full" disabled={!canSend} aria-label="Send question">
+          <Button
+            key="send"
+            type="submit"
+            size="icon"
+            className="size-11 shrink-0 rounded-full"
+            disabled={!canSend}
+            aria-label="Send question"
+          >
             <ArrowUp aria-hidden="true" />
           </Button>
         )}
       </div>
       <p id="follow-up-help" className="text-xs text-muted-foreground">
-        {running ? "Generating… you can keep typing and send once it finishes." : "Enter to send, Shift+Enter for a new line."}
+        {running
+          ? "Generating… you can keep typing and send once it finishes."
+          : "Enter to send, Shift+Enter for a new line."}
       </p>
     </form>
   )

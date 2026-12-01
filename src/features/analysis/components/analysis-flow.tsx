@@ -25,7 +25,10 @@ export function AnalysisFlow() {
   const { state, start, stop, retry, reset } = useAnalysisRun()
   const generation = useGenerationRun()
   // The user's edits to the proposed priorities, reset whenever a new analysis completes.
-  const [review, setReview] = useState<{ runId: string | null; items: EditablePriority[] }>({ runId: null, items: [] })
+  const [review, setReview] = useState<{ runId: string | null; items: EditablePriority[] }>({
+    runId: null,
+    items: [],
+  })
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [revealedRunId, setRevealedRunId] = useState<string | null>(null)
 
@@ -55,7 +58,8 @@ export function AnalysisFlow() {
   const showPriorities = completed && !wrappingUp
 
   const proposedItems = () => state.priorities.map((priority) => ({ ...priority, enabled: true }))
-  if (completed && review.runId !== state.runId) setReview({ runId: state.runId, items: proposedItems() })
+  if (completed && review.runId !== state.runId)
+    setReview({ runId: state.runId, items: proposedItems() })
   const edited = JSON.stringify(review.items) !== JSON.stringify(proposedItems())
 
   // The briefing is the input to everything after it, so editing it discards the results too.
@@ -67,7 +71,13 @@ export function AnalysisFlow() {
   return (
     <>
       <LiveRegion
-        message={generating ? announceGeneration(generation.state) : wrappingUp ? `${WRAP_UP_STEP.label}…` : announce(state)}
+        message={
+          generating
+            ? announceGeneration(generation.state)
+            : wrappingUp
+              ? `${WRAP_UP_STEP.label}…`
+              : announce(state)
+        }
       />
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <Card className={`${CARD_CLASS} flex-1`}>
@@ -97,7 +107,9 @@ export function AnalysisFlow() {
                 state={generation.state}
                 onStop={generation.stop}
                 onRetry={generation.retry}
-                onRegenerate={() => generation.generate(generation.state.briefing, generation.state.priorities)}
+                onRegenerate={() =>
+                  generation.generate(generation.state.briefing, generation.state.priorities)
+                }
                 onFollowUp={generation.followUp}
                 onBack={generation.reset}
                 headingRef={headingRef}
@@ -106,7 +118,10 @@ export function AnalysisFlow() {
             {state.status !== "idle" && (!completed || wrappingUp) && (
               <AnalysisProgress
                 status={state.status}
-                steps={[...state.steps, { ...WRAP_UP_STEP, status: wrappingUp ? "running" : "pending" }]}
+                steps={[
+                  ...state.steps,
+                  { ...WRAP_UP_STEP, status: wrappingUp ? "running" : "pending" },
+                ]}
                 error={state.error}
                 onStop={stop}
                 onRetry={retry}
@@ -120,16 +135,24 @@ export function AnalysisFlow() {
         {showSidebar && (
           <aside aria-label="Context" className="flex w-full flex-col gap-6 lg:w-80">
             <Card className={CARD_CLASS}>
-              <section aria-labelledby="briefing-summary-heading" className="flex flex-col gap-2 px-(--card-spacing)">
+              <section
+                aria-labelledby="briefing-summary-heading"
+                className="flex flex-col gap-2 px-(--card-spacing)"
+              >
                 <h2 id="briefing-summary-heading" className="font-semibold">
                   Briefing
                 </h2>
-                <p className="text-sm whitespace-pre-wrap text-muted-foreground">{state.briefing}</p>
+                <p className="text-sm whitespace-pre-wrap text-muted-foreground">
+                  {state.briefing}
+                </p>
               </section>
             </Card>
             {showPriorities && generating && (
               <Card className={CARD_CLASS}>
-                <section aria-labelledby="approved-priorities-heading" className="flex flex-col gap-2 px-(--card-spacing)">
+                <section
+                  aria-labelledby="approved-priorities-heading"
+                  className="flex flex-col gap-2 px-(--card-spacing)"
+                >
                   <h2 id="approved-priorities-heading" className="font-semibold">
                     Priorities
                   </h2>

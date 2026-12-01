@@ -7,7 +7,8 @@ export type ChatTurn = ChatMessage & {
   stopped?: boolean
 }
 
-export type GenerationStatus = "idle" | "running" | "completed" | "stopped" | "interrupted" | "failed"
+export type GenerationStatus =
+  "idle" | "running" | "completed" | "stopped" | "interrupted" | "failed"
 
 export type GenerationState = {
   runId: string | null
@@ -47,13 +48,22 @@ const running = (state: GenerationState, runId: string, turns: ChatTurn[]): Gene
   error: null,
 })
 
-const userTurn = (runId: string, content: string): ChatTurn => ({ id: `${runId}-user`, role: "user", content })
+const userTurn = (runId: string, content: string): ChatTurn => ({
+  id: `${runId}-user`,
+  role: "user",
+  content,
+})
 
-export function generationReducer(state: GenerationState, action: GenerationAction): GenerationState {
+export function generationReducer(
+  state: GenerationState,
+  action: GenerationAction,
+): GenerationState {
   switch (action.type) {
     case "started": {
       const { runId, briefing, priorities, prompt } = action
-      return running({ ...initialGenerationState, briefing, priorities }, runId, [userTurn(runId, prompt)])
+      return running({ ...initialGenerationState, briefing, priorities }, runId, [
+        userTurn(runId, prompt),
+      ])
     }
 
     case "followedUp":
@@ -74,7 +84,12 @@ export function generationReducer(state: GenerationState, action: GenerationActi
       if (action.runId !== state.runId || state.status !== "running") return state
       const { result } = action
       const answer = (stopped?: boolean): ChatTurn[] =>
-        state.draft ? [...state.turns, { id: `${action.runId}-assistant`, role: "assistant", content: state.draft, stopped }] : state.turns
+        state.draft
+          ? [
+              ...state.turns,
+              { id: `${action.runId}-assistant`, role: "assistant", content: state.draft, stopped },
+            ]
+          : state.turns
 
       switch (result.status) {
         case "completed":

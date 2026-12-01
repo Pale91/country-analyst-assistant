@@ -18,7 +18,11 @@ export async function POST(request: Request) {
         // The client disconnected: nobody is listening and this is not a failure.
         if (request.signal.aborted) return
         console.error("analyze failed", error)
-        send("run.failed", { code: FAILURE_CODES.internal, message: "Analysis failed. Please try again.", retryable: true })
+        send("run.failed", {
+          code: FAILURE_CODES.internal,
+          message: "Analysis failed. Please try again.",
+          retryable: true,
+        })
       }
     },
   })

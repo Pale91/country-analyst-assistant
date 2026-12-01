@@ -1,13 +1,20 @@
 import { describe, expect, it } from "vitest"
 import type { RunEvent } from "../types"
-import { type GenerationAction, type GenerationState, generationReducer, initialGenerationState, toMessages } from "./generation-reducer"
+import {
+  type GenerationAction,
+  type GenerationState,
+  generationReducer,
+  initialGenerationState,
+  toMessages,
+} from "./generation-reducer"
 
 const delta = (runId: string, seq: number, text: string): GenerationAction => ({
   type: "event",
   event: { runId, seq, type: "response.delta", payload: { text } } satisfies RunEvent,
 })
 
-const run = (state: GenerationState, ...actions: GenerationAction[]) => actions.reduce(generationReducer, state)
+const run = (state: GenerationState, ...actions: GenerationAction[]) =>
+  actions.reduce(generationReducer, state)
 
 const started = run(initialGenerationState, {
   type: "started",
@@ -19,15 +26,29 @@ const started = run(initialGenerationState, {
 
 describe("generationReducer", () => {
   it("ignores deltas that arrive after the user stopped", () => {
-    const state = run(started, delta("r1", 1, "Partial"), { type: "finished", runId: "r1", result: { status: "aborted" } }, delta("r1", 2, " late"))
+    const state = run(
+      started,
+      delta("r1", 1, "Partial"),
+      { type: "finished", runId: "r1", result: { status: "aborted" } },
+      delta("r1", 2, " late"),
+    )
 
     expect(state.status).toBe("stopped")
-    expect(state.turns.at(-1)).toMatchObject({ role: "assistant", content: "Partial", stopped: true })
+    expect(state.turns.at(-1)).toMatchObject({
+      role: "assistant",
+      content: "Partial",
+      stopped: true,
+    })
     expect(state.draft).toBe("")
   })
 
   it("ignores events from a previous run", () => {
-    const state = run(started, { type: "retried", runId: "r2" }, delta("r1", 1, "stale"), delta("r2", 1, "fresh"))
+    const state = run(
+      started,
+      { type: "retried", runId: "r2" },
+      delta("r1", 1, "stale"),
+      delta("r2", 1, "fresh"),
+    )
     expect(state.draft).toBe("fresh")
   })
 
@@ -42,11 +63,17 @@ describe("generationReducer", () => {
 
     const retried = run(failed, { type: "retried", runId: "r2" })
     expect(retried).toMatchObject({ status: "running", error: null, draft: "" })
-    expect(toMessages(retried.turns)).toEqual([{ role: "user", content: "Generate recommendations" }])
+    expect(toMessages(retried.turns)).toEqual([
+      { role: "user", content: "Generate recommendations" },
+    ])
   })
 
   it("replaces a stopped answer when retrying", () => {
-    const stopped = run(started, delta("r1", 1, "Partial"), { type: "finished", runId: "r1", result: { status: "aborted" } })
+    const stopped = run(started, delta("r1", 1, "Partial"), {
+      type: "finished",
+      runId: "r1",
+      result: { status: "aborted" },
+    })
     const retried = run(stopped, { type: "retried", runId: "r2" })
     expect(retried.turns.map((turn) => turn.role)).toEqual(["user"])
   })

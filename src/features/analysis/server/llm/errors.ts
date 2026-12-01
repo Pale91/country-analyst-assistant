@@ -2,17 +2,41 @@ import { type EventPayload, FAILURE_CODES } from "../../types"
 
 type Failure = EventPayload<"run.failed">
 
-const failure = (code: Failure["code"], message: string, retryable: boolean): Failure => ({ code, message, retryable })
+const failure = (code: Failure["code"], message: string, retryable: boolean): Failure => ({
+  code,
+  message,
+  retryable,
+})
 
 /** Maps any provider or runtime error to a failure that is safe to show users. */
 export function toFailure(error: unknown, { timedOut = false } = {}): Failure {
-  if (timedOut) return failure(FAILURE_CODES.timeout, "The model took too long to respond. Please try again.", true)
+  if (timedOut)
+    return failure(
+      FAILURE_CODES.timeout,
+      "The model took too long to respond. Please try again.",
+      true,
+    )
 
   const status = findStatus(error)
-  if (status === 429) return failure(FAILURE_CODES.rateLimited, "The model is busy right now. Please wait a moment and try again.", true)
-  if (status !== undefined && status >= 500) return failure(FAILURE_CODES.providerUnavailable, "The model provider is unavailable. Please try again.", true)
-  if (status !== undefined && status >= 400) return failure(FAILURE_CODES.providerError, "The model provider rejected the request.", false)
-  return failure(FAILURE_CODES.internal, "Something went wrong while generating. Please try again.", true)
+  if (status === 429)
+    return failure(
+      FAILURE_CODES.rateLimited,
+      "The model is busy right now. Please wait a moment and try again.",
+      true,
+    )
+  if (status !== undefined && status >= 500)
+    return failure(
+      FAILURE_CODES.providerUnavailable,
+      "The model provider is unavailable. Please try again.",
+      true,
+    )
+  if (status !== undefined && status >= 400)
+    return failure(FAILURE_CODES.providerError, "The model provider rejected the request.", false)
+  return failure(
+    FAILURE_CODES.internal,
+    "Something went wrong while generating. Please try again.",
+    true,
+  )
 }
 
 // The AI SDK wraps provider errors (retries, causes), so look through the chain for an HTTP status.

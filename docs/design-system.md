@@ -6,21 +6,21 @@ Mockup: https://claude.ai/artifact/5T1ujQVBM8JqxkuMfcqk6a
 
 ## Tokens
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `background` | emerald-50 | Page background |
-| `foreground` | #052e22 | Body text |
-| `card` / `popover` | white | Cards, menus |
-| `primary` | emerald-700 | Main actions, numbers, links (white text passes 4.5:1; emerald-600 does not) |
-| `secondary` / `accent` | emerald-100 + emerald-800 text | Soft buttons ("Use example"), chips, icon buttons |
-| `muted` | #f6fdf9 | Inputs, priority rows, note rows |
-| `muted-foreground` | #4b6b5e | Secondary text (5.6:1 on background) |
-| `border` / `input` | emerald-100 / emerald-200 | Hairlines, input borders |
-| `ring` | emerald-500 | Focus ring |
-| `brand` / `brand-foreground` / `brand-muted` | emerald-900 / white / emerald-200 | Header band and stepper |
-| `success` | emerald-500 | Progress bar, done ticks, streaming caret |
-| `warning` / `warning-foreground` | amber-100 / amber-800 | Interrupted, out-of-date results |
-| `destructive` / `destructive-muted` | red-700 / red-100 | Failures |
+| Token                                        | Value                             | Use                                                                          |
+| -------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------- |
+| `background`                                 | emerald-50                        | Page background                                                              |
+| `foreground`                                 | #052e22                           | Body text                                                                    |
+| `card` / `popover`                           | white                             | Cards, menus                                                                 |
+| `primary`                                    | emerald-700                       | Main actions, numbers, links (white text passes 4.5:1; emerald-600 does not) |
+| `secondary` / `accent`                       | emerald-100 + emerald-800 text    | Soft buttons ("Use example"), chips, icon buttons                            |
+| `muted`                                      | #f6fdf9                           | Inputs, priority rows, note rows                                             |
+| `muted-foreground`                           | #4b6b5e                           | Secondary text (5.6:1 on background)                                         |
+| `border` / `input`                           | emerald-100 / emerald-200         | Hairlines, input borders                                                     |
+| `ring`                                       | emerald-500                       | Focus ring                                                                   |
+| `brand` / `brand-foreground` / `brand-muted` | emerald-900 / white / emerald-200 | Header band and stepper                                                      |
+| `success`                                    | emerald-500                       | Progress bar, done ticks, streaming caret                                    |
+| `warning` / `warning-foreground`             | amber-100 / amber-800             | Interrupted, out-of-date results                                             |
+| `destructive` / `destructive-muted`          | red-700 / red-100                 | Failures                                                                     |
 
 Radius: `--radius: 0.75rem`. Controls use `rounded-full` (pill buttons, inputs in the follow-up bar), rows use `rounded-xl`, cards use `rounded-2xl` (20px).
 

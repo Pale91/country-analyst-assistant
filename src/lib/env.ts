@@ -5,7 +5,10 @@ const required = z.string().trim().min(1, "is required")
 
 const EnvSchema = z
   .object({
-    MODEL: required.regex(/^[\w.-]+\/.+$/, "must be a Mastra model id such as openrouter/<vendor>/<model>"),
+    MODEL: required.regex(
+      /^[\w.-]+\/.+$/,
+      "must be a Mastra model id such as openrouter/<vendor>/<model>",
+    ),
     OPENROUTER_API_KEY: z.string().optional(),
     AZURE_RESOURCE_NAME: z.string().optional(),
     AZURE_API_KEY: z.string().optional(),
@@ -13,7 +16,12 @@ const EnvSchema = z
   })
   .superRefine((env, ctx) => {
     const needs = (key: keyof typeof env) => {
-      if (!env[key]) ctx.addIssue({ code: "custom", path: [key], message: `is required when MODEL is ${env.MODEL}` })
+      if (!env[key])
+        ctx.addIssue({
+          code: "custom",
+          path: [key],
+          message: `is required when MODEL is ${env.MODEL}`,
+        })
     }
     if (env.MODEL.startsWith("openrouter/")) needs("OPENROUTER_API_KEY")
     if (env.MODEL.startsWith("azure-openai/")) {

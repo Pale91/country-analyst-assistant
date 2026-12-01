@@ -19,7 +19,9 @@ export function ReferenceNotes({ notes }: { notes: readonly ReferenceNote[] }) {
                   className="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
                 />
               </CollapsibleTrigger>
-              <CollapsibleContent className="px-4 pb-3 text-sm text-muted-foreground">{note.text}</CollapsibleContent>
+              <CollapsibleContent className="px-4 pb-3 text-sm text-muted-foreground">
+                {note.text}
+              </CollapsibleContent>
             </Collapsible>
           </li>
         ))}

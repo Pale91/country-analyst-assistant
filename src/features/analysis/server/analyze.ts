@@ -12,7 +12,10 @@ const MOCK_PRIORITIES: Record<string, string> = {
 }
 
 /** Mocked analysis: reports both steps, then proposes one priority per reference note. */
-export async function runAnalysis(briefing: string, { send, signal }: { send: Send<RunEvent>; signal: AbortSignal }) {
+export async function runAnalysis(
+  briefing: string,
+  { send, signal }: { send: Send<RunEvent>; signal: AbortSignal },
+) {
   const [analyze, references] = ANALYSIS_STEPS
 
   send("step.started", analyze)
@@ -26,7 +29,10 @@ export async function runAnalysis(briefing: string, { send, signal }: { send: Se
     summary: `Checked ${REFERENCE_NOTES.length} reference notes.`,
   })
 
-  const priorities: Priority[] = REFERENCE_NOTES.map((note) => ({ id: note.id, text: MOCK_PRIORITIES[note.id] }))
+  const priorities: Priority[] = REFERENCE_NOTES.map((note) => ({
+    id: note.id,
+    text: MOCK_PRIORITIES[note.id],
+  }))
   send("priorities.proposed", { priorities })
   send("run.completed", {})
 }
@@ -37,6 +43,8 @@ function sleep(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     if (signal.aborted) return reject(signal.reason)
     const timer = setTimeout(resolve, ms)
-    signal.addEventListener("abort", () => (clearTimeout(timer), reject(signal.reason)), { once: true })
+    signal.addEventListener("abort", () => (clearTimeout(timer), reject(signal.reason)), {
+      once: true,
+    })
   })
 }

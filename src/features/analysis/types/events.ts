@@ -44,7 +44,11 @@ const envelope = {
 export const RunEventSchema = z.discriminatedUnion("type", [
   z.object({ ...envelope, type: z.literal("step.started"), payload: StepStartedPayloadSchema }),
   z.object({ ...envelope, type: z.literal("step.completed"), payload: StepCompletedPayloadSchema }),
-  z.object({ ...envelope, type: z.literal("priorities.proposed"), payload: PrioritiesProposedPayloadSchema }),
+  z.object({
+    ...envelope,
+    type: z.literal("priorities.proposed"),
+    payload: PrioritiesProposedPayloadSchema,
+  }),
   z.object({ ...envelope, type: z.literal("response.delta"), payload: ResponseDeltaPayloadSchema }),
   z.object({ ...envelope, type: z.literal("run.completed"), payload: RunCompletedPayloadSchema }),
   z.object({ ...envelope, type: z.literal("run.failed"), payload: RunFailedPayloadSchema }),

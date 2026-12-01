@@ -13,7 +13,13 @@ type BriefingFormProps = {
   headingRef?: Ref<HTMLHeadingElement>
 }
 
-export function BriefingForm({ value, onChange, onSubmit, onLoadExample, headingRef }: BriefingFormProps) {
+export function BriefingForm({
+  value,
+  onChange,
+  onSubmit,
+  onLoadExample,
+  headingRef,
+}: BriefingFormProps) {
   const [attempted, setAttempted] = useState(false)
   const length = value.trim().length
   const tooShort = length < LIMITS.briefingMin
@@ -27,7 +33,11 @@ export function BriefingForm({ value, onChange, onSubmit, onLoadExample, heading
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">
+      <h1
+        ref={headingRef}
+        tabIndex={-1}
+        className="text-2xl font-semibold tracking-tight outline-none"
+      >
         What&apos;s the briefing?
       </h1>
 
@@ -45,7 +55,9 @@ export function BriefingForm({ value, onChange, onSubmit, onLoadExample, heading
           className="min-h-40 rounded-xl bg-muted px-3.5 py-3"
         />
         <div id="briefing-help" className="flex justify-between gap-4 text-sm">
-          <span className="text-destructive">{showError && `Add at least ${LIMITS.briefingMin} characters.`}</span>
+          <span className="text-destructive">
+            {showError && `Add at least ${LIMITS.briefingMin} characters.`}
+          </span>
           <span className="text-muted-foreground tabular-nums">
             {value.length} / {LIMITS.briefingMax}
           </span>
@@ -53,7 +65,12 @@ export function BriefingForm({ value, onChange, onSubmit, onLoadExample, heading
       </div>
 
       <div className="flex flex-wrap justify-end gap-3">
-        <Button type="button" variant="secondary" className="h-11 rounded-full px-5" onClick={onLoadExample}>
+        <Button
+          type="button"
+          variant="secondary"
+          className="h-11 rounded-full px-5"
+          onClick={onLoadExample}
+        >
           <FileText aria-hidden="true" />
           Use example
         </Button>

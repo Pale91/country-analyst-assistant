@@ -105,8 +105,8 @@ export function PriorityReview({
         </Badge>
       </div>
       <p className="-mt-3 text-sm text-muted-foreground">
-        Edit, reorder, untick or remove the suggestions, or add your own. Only selected priorities are used, in this
-        order.
+        Edit, reorder, untick or remove the suggestions, or add your own. Only selected priorities
+        are used, in this order.
       </p>
 
       <ol className="flex flex-col gap-2">
@@ -191,7 +191,13 @@ export function PriorityReview({
       </ol>
 
       <div className="flex flex-wrap gap-3">
-        <Button id="add-priority" variant="secondary" className="h-11 rounded-full px-5" onClick={add} disabled={atMax}>
+        <Button
+          id="add-priority"
+          variant="secondary"
+          className="h-11 rounded-full px-5"
+          onClick={add}
+          disabled={atMax}
+        >
           <Plus aria-hidden="true" />
           Add priority
         </Button>
@@ -202,7 +208,11 @@ export function PriorityReview({
           </Button>
         )}
       </div>
-      {atMax && <p className="-mt-3 text-sm text-muted-foreground">Up to {LIMITS.prioritiesMax} priorities.</p>}
+      {atMax && (
+        <p className="-mt-3 text-sm text-muted-foreground">
+          Up to {LIMITS.prioritiesMax} priorities.
+        </p>
+      )}
 
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap justify-between gap-3">

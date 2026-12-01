@@ -16,7 +16,9 @@ const recommendationsAgent = new Agent({
 
 // Mastra only resolves `azure-openai/<deployment>` ids through a registered gateway.
 // The cast works around Mastra's types clashing with Next's stricter `ProcessEnv`; the class implements the interface.
-const gateways: Record<string, MastraModelGatewayInterface> | undefined = env.MODEL.startsWith(AZURE_PREFIX)
+const gateways: Record<string, MastraModelGatewayInterface> | undefined = env.MODEL.startsWith(
+  AZURE_PREFIX,
+)
   ? {
       "azure-openai": new AzureOpenAIGateway({
         resourceName: env.AZURE_RESOURCE_NAME!,

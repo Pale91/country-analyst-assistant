@@ -19,7 +19,12 @@ export async function POST(request: Request) {
     execute: async ({ send }) => {
       try {
         let hasText = false
-        for await (const text of streamRecommendations({ briefing, priorities, messages, signal })) {
+        for await (const text of streamRecommendations({
+          briefing,
+          priorities,
+          messages,
+          signal,
+        })) {
           if (!text) continue
           hasText = true
           send("response.delta", { text })
@@ -27,7 +32,12 @@ export async function POST(request: Request) {
         if (signal.aborted) throw signal.reason
 
         if (hasText) send("run.completed", {})
-        else send("run.failed", { code: FAILURE_CODES.emptyResponse, message: "The model returned an empty answer. Please try again.", retryable: true })
+        else
+          send("run.failed", {
+            code: FAILURE_CODES.emptyResponse,
+            message: "The model returned an empty answer. Please try again.",
+            retryable: true,
+          })
       } catch (error) {
         // The client disconnected: nobody is listening and this is not a failure.
         if (request.signal.aborted) return

@@ -62,11 +62,21 @@ describe("streamRun", () => {
   })
 
   it("drops events from another run and repeated seq numbers", async () => {
-    mockFetch([delta(1, "a"), delta(2, "stale", "old-run"), delta(1, "repeat"), delta(2, "b"), completed(3)])
+    mockFetch([
+      delta(1, "a"),
+      delta(2, "stale", "old-run"),
+      delta(1, "repeat"),
+      delta(2, "b"),
+      completed(3),
+    ])
     const { result, onEvent } = run()
 
     await result
-    expect(onEvent.mock.calls.map(([event]) => event.payload.text ?? event.type)).toEqual(["a", "b", "run.completed"])
+    expect(onEvent.mock.calls.map(([event]) => event.payload.text ?? event.type)).toEqual([
+      "a",
+      "b",
+      "run.completed",
+    ])
   })
 
   it("returns the payload of run.failed", async () => {
@@ -77,7 +87,10 @@ describe("streamRun", () => {
   })
 
   it("maps an HTTP error to failed using the server's message", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ message: "briefing: too short" }, { status: 400 })))
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ message: "briefing: too short" }, { status: 400 })),
+    )
 
     expect(await run().result).toEqual({
       status: "failed",
