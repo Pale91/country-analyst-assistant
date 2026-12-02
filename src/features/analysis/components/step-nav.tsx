@@ -39,7 +39,7 @@ export function StepNav({ current, availableSteps, locked, onSelect }: StepNavPr
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "flex size-5 items-center justify-center rounded-full text-xs",
+                    "flex size-5 items-center justify-center rounded-full text-xs max-sm:hidden",
                     active ? "bg-primary text-primary-foreground" : "bg-brand-foreground/15",
                   )}
                 >

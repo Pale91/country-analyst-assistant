@@ -49,7 +49,7 @@ export function AnalysisFlow({ initial, onStartOver }: AnalysisFlowProps) {
 
   return (
     <>
-      <div className="mb-6 flex items-center justify-center gap-2">
+      <div className="mb-6 flex flex-col items-center justify-center gap-2 sm:flex-row">
         <StepNav
           current={step}
           availableSteps={availableSteps}
@@ -61,10 +61,10 @@ export function AnalysisFlow({ initial, onStartOver }: AnalysisFlowProps) {
             type="button"
             onClick={onStartOver}
             disabled={running}
-            className="flex h-12 items-center gap-2 rounded-full bg-brand-foreground/10 px-4 text-sm font-medium text-brand-foreground outline-none hover:bg-brand-foreground/20 focus-visible:ring-3 focus-visible:ring-brand-muted disabled:opacity-50 disabled:hover:bg-brand-foreground/10"
+            className="flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-brand-foreground/80 outline-none hover:bg-brand-foreground/10 hover:text-brand-foreground focus-visible:ring-3 focus-visible:ring-brand-muted disabled:opacity-50 disabled:hover:bg-transparent sm:h-12 sm:gap-2 sm:bg-brand-foreground/10 sm:px-4 sm:text-brand-foreground sm:hover:bg-brand-foreground/20 sm:disabled:hover:bg-brand-foreground/10"
           >
-            <RotateCcw aria-hidden="true" className="size-4" />
-            <span className="sr-only sm:not-sr-only">Start over</span>
+            <RotateCcw aria-hidden="true" className="size-3.5 sm:size-4" />
+            Start over
           </button>
         )}
       </div>
