@@ -12,7 +12,8 @@ const EnvSchema = z
     OPENROUTER_API_KEY: z.string().optional(),
     AZURE_RESOURCE_NAME: z.string().optional(),
     AZURE_API_KEY: z.string().optional(),
-    LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
+    LLM_FIRST_CHUNK_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
+    LLM_TOTAL_TIMEOUT_MS: z.coerce.number().int().positive().default(300_000),
   })
   .superRefine((env, ctx) => {
     const needs = (key: keyof typeof env) => {

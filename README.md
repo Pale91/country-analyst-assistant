@@ -42,7 +42,8 @@ Open http://localhost:3000.
 | `MODEL`                                | Any Mastra model id, `<provider or gateway>/<model>` ([list](https://mastra.ai/models)). Default in `.env.example`: `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`. |
 | `OPENROUTER_API_KEY`                   | Required for `openrouter/` models.                                                                                                                                       |
 | `AZURE_RESOURCE_NAME`, `AZURE_API_KEY` | Required for `azure-openai/` models.                                                                                                                                     |
-| `LLM_TIMEOUT_MS`                       | Optional. Timeout for one generation, default `60000`.                                                                                                                   |
+| `LLM_FIRST_CHUNK_TIMEOUT_MS`           | Optional. How long to wait for the model's first output, default `30000`.                                                                                                |
+| `LLM_TOTAL_TIMEOUT_MS`                 | Optional. Hard limit for one whole generation, default `300000`.                                                                                                         |
 
 The variables are validated when the server starts, with a message naming any that are missing. Keys are only read on the server.
 

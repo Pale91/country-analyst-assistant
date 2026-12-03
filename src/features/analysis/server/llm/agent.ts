@@ -1,4 +1,5 @@
 import "server-only"
+import { env } from "@/lib/env"
 import type { ChatMessage, Priority } from "../../types"
 import { mastra } from "./mastra"
 import { buildInstructions } from "./prompt"
@@ -20,6 +21,12 @@ export async function* streamRecommendations({
   const output = await mastra.getAgent("recommendationsAgent").stream(messages, {
     instructions: buildInstructions(briefing, priorities),
     abortSignal: signal,
+    modelSettings: {
+      timeout: {
+        firstChunkMs: env.LLM_FIRST_CHUNK_TIMEOUT_MS,
+        totalMs: env.LLM_TOTAL_TIMEOUT_MS,
+      },
+    },
   })
 
   for await (const text of output.textStream) yield text

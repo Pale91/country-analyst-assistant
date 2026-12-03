@@ -1,4 +1,3 @@
-import { env } from "@/lib/env"
 import { parseJsonBody } from "@/lib/http/parse-json-body"
 import { createEventStream, createEventStreamResponse } from "@/lib/sse/server"
 import { streamRecommendations } from "@/features/analysis/server/llm/agent"
@@ -10,8 +9,7 @@ export async function POST(request: Request) {
   if (!parsed.ok) return parsed.response
 
   const { runId, briefing, priorities, messages } = parsed.data
-  const timeout = AbortSignal.timeout(env.LLM_TIMEOUT_MS)
-  const signal = AbortSignal.any([request.signal, timeout])
+  const { signal } = request
 
   const stream = createEventStream<RunEvent>({
     runId,
@@ -42,7 +40,7 @@ export async function POST(request: Request) {
         // The client disconnected: nobody is listening and this is not a failure.
         if (request.signal.aborted) return
         console.error("generate failed", error)
-        send("run.failed", toFailure(error, { timedOut: timeout.aborted }))
+        send("run.failed", toFailure(error))
       }
     },
   })
